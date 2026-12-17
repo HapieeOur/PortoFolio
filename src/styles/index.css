@@ -1,0 +1,239 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme {
+  --font-hero: "Jersey 15", ui-monospace, monospace;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-silk: "Silkscreen", ui-monospace, monospace;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.bingkai-piksel {
+  box-shadow:
+    2px 0 0 0 var(--bingkai, var(--border-hairline)),
+    -2px 0 0 0 var(--bingkai, var(--border-hairline)),
+    0 2px 0 0 var(--bingkai, var(--border-hairline)),
+    0 -2px 0 0 var(--bingkai, var(--border-hairline));
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Custom crosshair cursor (.kursor-bidik) */
+body[data-kursor-bidik],
+body[data-kursor-bidik] * {
+  cursor: none !important;
+}
+
+body [data-kursor="asli"],
+body [data-kursor="asli"] * {
+  cursor: default !important;
+}
+
+body [data-kursor="asli"] .kursor-teks,
+body [data-kursor="asli"] .kursor-teks * {
+  cursor: text !important;
+}
+
+.kursor-bidik {
+  z-index: 1000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--ink-primary);
+  will-change: transform, width, height;
+  transition: opacity 0.16s ease;
+}
+
+.kursor-bidik[data-tampil] {
+  opacity: 1;
+}
+
+.kursor-bidik-putar {
+  position: absolute;
+  inset: 0;
+  animation: 4.2s linear infinite kursor-putar;
+}
+
+.kursor-bidik[data-membidik] .kursor-bidik-putar {
+  animation: none;
+}
+
+.kursor-bidik-siku {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-style: solid;
+  border-color: currentColor;
+  opacity: 0.9;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.kursor-bidik-siku[data-sudut="ka"] {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+
+.kursor-bidik-siku[data-sudut="kb"] {
+  top: 0;
+  right: 0;
+  border-width: 2px 2px 0 0;
+}
+
+.kursor-bidik-siku[data-sudut="bb"] {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+}
+
+.kursor-bidik-siku[data-sudut="bk"] {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 2px 2px;
+}
+
+.kursor-bidik[data-membidik] .kursor-bidik-siku {
+  opacity: 1;
+}
+
+.kursor-bidik[data-ditekan] .kursor-bidik-siku {
+  transform: scale(0.86);
+}
+
+.kursor-bidik-titik {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.9;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.kursor-bidik[data-membidik] .kursor-bidik-titik {
+  opacity: 0.32;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+
+.kursor-bidik[data-ditekan] .kursor-bidik-titik {
+  transform: translate(-50%, -50%) scale(1.6);
+}
+
+@keyframes kursor-putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kedip-terminal {
+  50% {
+    opacity: 0;
+  }
+}
+
+.kursor-terminal {
+  animation: 1.06s step-end infinite kedip-terminal;
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-left var(--marquee-duration, 40s) linear infinite var(--marquee-direction, normal);
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .group:hover > .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 32s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .marquee-track,
+  .kursor-bidik-putar,
+  .kursor-terminal {
+    animation-play-state: paused !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
