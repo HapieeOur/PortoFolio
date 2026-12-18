@@ -1,17 +1,48 @@
+import type { CSSProperties } from 'react';
 import type { ProjectVisualKey } from '@/types/portfolio';
 import { cn } from '@/shared/lib/utils';
 
 export interface ProjectVisualProps {
   visualKey: ProjectVisualKey;
+  variant?: 'default' | 'print';
   className?: string;
 }
 
-export function ProjectVisual({ visualKey, className }: ProjectVisualProps) {
+const PRINT_SCREEN_VARS: CSSProperties = {
+  ['--bg-surface' as string]: '#1E1C19',
+  ['--bg-inset' as string]: '#151412',
+  ['--border-hairline' as string]: '#2E2A24',
+  ['--border-strong' as string]: '#464037',
+  ['--ink-primary' as string]: '#EDE9E0',
+  ['--ink-muted' as string]: '#9C9488',
+  ['--accent' as string]: '#D4A359',
+  ['--accent-soft' as string]: 'rgba(212, 163, 89, 0.15)',
+  ['--accent-border' as string]: 'rgba(212, 163, 89, 0.42)',
+};
+
+const SCHEMATIC_CODES: Record<ProjectVisualKey, string> = {
+  huniyuk: 'ARCH-01 // SOLID',
+  wirapos: 'ARCH-02 // POS',
+  fiber: 'ARCH-03 // GPON',
+  avms: 'ARCH-04 // REST',
+  spc: 'ARCH-05 // RPC',
+  promptforge: 'ARCH-06 // ML',
+};
+
+export function ProjectVisual({
+  visualKey,
+  variant = 'default',
+  className,
+}: ProjectVisualProps) {
+  const isPrint = variant === 'print';
+
   return (
     <div
       aria-hidden="true"
+      style={isPrint ? PRINT_SCREEN_VARS : undefined}
       className={cn(
         'relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-inset)] p-4',
+        isPrint && 'rounded-[1px] border border-[#D4CCB8]',
         className
       )}
     >
@@ -25,6 +56,16 @@ export function ProjectVisual({ visualKey, className }: ProjectVisualProps) {
         }}
       />
 
+      {/* Corner blueprint registration ticks */}
+      <span className="pointer-events-none absolute top-2 left-2 h-2 w-2 border-t border-l border-[var(--border-strong)] opacity-70" />
+      <span className="pointer-events-none absolute top-2 right-2 h-2 w-2 border-t border-r border-[var(--border-strong)] opacity-70" />
+      <span className="pointer-events-none absolute bottom-2 left-2 h-2 w-2 border-b border-l border-[var(--border-strong)] opacity-70" />
+      <span className="pointer-events-none absolute bottom-2 right-2 h-2 w-2 border-b border-r border-[var(--border-strong)] opacity-70" />
+
+      <span className="pointer-events-none absolute top-2 left-5 font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--ink-muted)] opacity-80">
+        {SCHEMATIC_CODES[visualKey]}
+      </span>
+
       {visualKey === 'huniyuk' && <HuniYukSchematic />}
       {visualKey === 'wirapos' && <WiraPosSchematic />}
       {visualKey === 'fiber' && <FiberSchematic />}
@@ -37,7 +78,7 @@ export function ProjectVisual({ visualKey, className }: ProjectVisualProps) {
 
 function HuniYukSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] flex-col gap-2">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
       <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--ink-primary)]">
         <span>SOLID · API</span>
         <span className="text-[var(--accent)]">VA / QRIS</span>
@@ -67,7 +108,7 @@ function HuniYukSchematic() {
 
 function WiraPosSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] flex-col gap-2">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
       <div className="flex items-end justify-between gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2.5">
         <div className="flex items-end gap-1">
           <span className="h-3 w-2 bg-[var(--border-strong)]" />
@@ -95,7 +136,7 @@ function WiraPosSchematic() {
 
 function FiberSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] flex-col gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 font-mono text-[9px]">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 font-mono text-[9px]">
       <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-1.5">
         <span className="text-[var(--ink-primary)]">$ show pon onu-rx</span>
         <span className="text-[var(--accent)]">READ-ONLY</span>
@@ -116,13 +157,13 @@ function FiberSchematic() {
 
 function AvmsSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] items-center justify-between gap-2">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] items-center justify-between gap-2">
       <div className="flex-1 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 font-mono text-[9px]">
         <div className="text-[var(--ink-muted)]">LOBBY APP</div>
         <div className="mt-1 text-[var(--ink-primary)]">CHECK-IN</div>
         <div className="mt-1 h-1 w-full bg-[var(--accent)]" />
       </div>
-      <div className="font-mono text-[9px] text-[var(--accent)]">→ API →</div>
+      <div className="font-mono text-[9px] text-[var(--accent)]">-&gt; API -&gt;</div>
       <div className="flex-1 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 font-mono text-[9px]">
         <div className="text-[var(--ink-muted)]">ADMIN WEB</div>
         <div className="mt-1 text-[var(--ink-primary)]">LOG AUDIT</div>
@@ -134,7 +175,7 @@ function AvmsSchematic() {
 
 function SpcSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] flex-col gap-2">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
       <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-[9px]">
         <span className="text-[var(--ink-primary)]">PALLET RPC</span>
         <span className="rounded-[2px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--accent)]">
@@ -155,7 +196,7 @@ function SpcSchematic() {
 
 function PromptForgeSchematic() {
   return (
-    <div className="relative z-10 flex w-full max-w-[240px] flex-col gap-2">
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
       <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
         <span className="text-[var(--ink-primary)]">6-STEP BUILDER</span>
         <span className="text-[var(--accent)]">ZOD LINT</span>

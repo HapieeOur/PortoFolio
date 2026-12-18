@@ -128,3 +128,30 @@ Motion is wrapped in `<MotionConfig reducedMotion="user">` at the app root and g
 - **Spring Card Image Zoom:** Project thumbnails scale using `--ease-spring: cubic-bezier(0.175, 0.885, 0.32, 2.2)` for a crisp overshoot-and-settle feel.
 - **Back-to-Top SVG Scroll Progress Ring:** Circular progress indicator driven by scroll position using `pathLength="1"` inside a `.glass` pill.
 - **Terminal Easter Egg Cursor (`.kursor-terminal`):** Blinking `_` block cursor using `1.06s step-end infinite kedip-terminal` (`50% { opacity: 0; }`).
+
+---
+
+## 6. Wide 1360px Container & Framer Motion 3D Hanging Clothesline
+
+### Wide Editorial Container
+- **Container Width:** Primary editorial sections scale up to `max-w-[1360px]` with responsive gutters `px-6 sm:px-10 lg:px-12` to frame wide 1440px–1920px viewports cleanly without excess side whitespace.
+- **Overflow Containment:** Sections featuring 3D perspective depth (`#projects`) use `overflow-x-clip` so angled 3D stage elements and diagonal wires extend smoothly without introducing horizontal scrollbars.
+
+### `HangingClothesline` 3D Gallery (`motion/react`)
+The Projects showcase defaults to `viewMode = 'hanging'` with a segmented `Hanging` / `Grid` switcher (`Layers` and `LayoutGrid` icons, `min-h-[44px]`):
+
+- **Two-Zone Desktop Layout (`lg:`):**
+  - **Left Pinned Editorial Panel (`lg:w-[370px] xl:w-[400px] z-20`):** Houses project count (`{projects.length} PROJECTS`), Prev / Play-Pause / Next `.bingkai-piksel` controls (`44×44px`), and live active project details inside `<AnimatePresence mode="wait">` synced dynamically to whichever card is hovered or nearest the focal hero point.
+  - **Right 3D Perspective Stage (`.clothesline-stage`):** Uses `perspective: 860px; perspective-origin: 56% 38%;` with a diagonal taut wire running from lower-left to upper-right (`x: 6% -> 102%`, `y: 68% -> 14%`).
+- **Seamless Modular Loop & Virtual 6-Slot Ring:**
+  - Driven by `useMotionValue` + `useAnimationFrame` (`u = ((phase - i / slotCount) % 1 + 1) % 1`).
+  - Filtered subsets with fewer than 6 projects repeat across a virtual 6-slot ring (`MIN_VIRTUAL_SLOTS = 6`) so the clothesline always stays populated.
+  - Cards fade in near upper-right (`u = 0..0.12`, `scale ~ 0.62`, `translateZ(-240px)`), glide down-left into the focal hero zone (`u ~ 0.70`, `scale ~ 1.0`, peak `zIndex`), and fade out (`u = 0.88..1.0`) before wrapping seamlessly.
+- **3D Orientation, Pendulum Sway & Interaction:**
+  - Cards hang from `transformOrigin: '50% 0%'` at `rotateY(-22deg) rotateZ(3deg)` with sinusoidal `useTransform` pendulum sway, `useSpring` hover straightening/elevation (`rotateY(-7deg) rotateZ(0deg)`), pan scrubbing (`onPan`), horizontal trackpad wheel scrub, and `animate()` Prev/Next stepping.
+  - Skewed `.kartu-gantung` cards carry `data-kursor="lewati"` so `.kursor-bidik` stays smooth.
+  - `useReducedMotion()` pauses automatic drift and pendulum sway while keeping Prev/Next stepping and `Grid` mode fully usable.
+- **Pure CSS 3D Clothespins & Archival Cards:**
+  - **`.jepitan`:** Warm wood-grain gradient (`repeating-linear-gradient`), metallic coil spring pin (`::before`), and cast pinch shadow (`::after`); 2 clothespins clip each card to the wire.
+  - **`.kartu-gantung`:** Warm cream archival paper (`#F4EFE3` / `#E5DEC9` border) framing high-contrast `ProjectVisual` (`variant="print"`) schematics and printed footer metadata.
+- **Mobile (`< lg`):** Renders a zero-overflow single-focus hanging card carousel with 2 `.jepitan` clothespins, swipe gestures, Prev/Next buttons, and full project details.

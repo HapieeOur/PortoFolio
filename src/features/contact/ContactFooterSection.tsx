@@ -65,7 +65,7 @@ export function ContactFooterSection() {
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-[1040px] px-6 pb-16 pt-24"
+      className="mx-auto max-w-[1360px] px-6 pb-16 pt-24 sm:px-10 lg:px-12"
     >
       <motion.div
         initial={shouldReduceMotion ? false : 'hidden'}

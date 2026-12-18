@@ -11,6 +11,10 @@ export function AboutSection() {
   const [imageFailed, setImageFailed] = useState(false);
 
   const paragraphs = portfolioData.aboutParagraphs[language];
+  const primaryInternship = portfolioData.experienceTimeline[0];
+  const roleLabel = language === 'en' ? 'PRIMARY ROLE' : 'PERAN UTAMA';
+  const internshipLabel =
+    language === 'en' ? 'CURRENT INTERNSHIP' : 'MAGANG SAAT INI';
   const metaLine =
     language === 'en'
       ? 'EAST JAVA, INDONESIA · OPEN FOR FREELANCE · EN / ID'
@@ -20,7 +24,7 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="mx-auto max-w-[1040px] px-6 py-24"
+      className="mx-auto max-w-[1360px] px-6 py-24 sm:px-10 lg:px-12"
     >
       <motion.div
         initial={shouldReduceMotion ? false : 'hidden'}
@@ -34,8 +38,8 @@ export function AboutSection() {
           title={t(portfolioData.uiCopy.about.heading)}
         />
 
-        <div className="mt-10 grid grid-cols-1 items-start gap-10 md:grid-cols-12 md:gap-12">
-          {/* Left: 2 calm bilingual paragraphs + mono meta line */}
+        <div className="mt-10 grid grid-cols-1 items-start gap-10 md:grid-cols-12 lg:gap-14">
+          {/* Left: 2 calm bilingual paragraphs + highlight strip + mono meta line */}
           <div className="space-y-5 md:col-span-7">
             {paragraphs.map((paragraph, index) => (
               <p
@@ -46,7 +50,32 @@ export function AboutSection() {
               </p>
             ))}
 
-            <div className="pt-3">
+            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+              <div className="bingkai-piksel bg-[var(--bg-surface)] p-4">
+                <p className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                  {roleLabel}
+                </p>
+                <p className="mt-1.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
+                  {t(portfolioData.identity.role)}
+                </p>
+              </div>
+
+              {primaryInternship ? (
+                <div className="bingkai-piksel bg-[var(--bg-surface)] p-4">
+                  <p className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                    {internshipLabel}
+                  </p>
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
+                    {primaryInternship.organization}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {primaryInternship.period}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="pt-2">
               <p className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 <span
                   aria-hidden="true"
@@ -59,7 +88,7 @@ export function AboutSection() {
 
           {/* Right: Sharp 4:5 rectangular Portrait Frame */}
           <div className="md:col-span-5">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+            <div className="relative aspect-[4/5] w-full max-w-[420px] overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] md:ml-auto">
               {!imageFailed ? (
                 <img
                   src={portfolioData.portraitPath}

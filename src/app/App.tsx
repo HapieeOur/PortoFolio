@@ -30,15 +30,15 @@ export default function App() {
               <HeroSection />
               <SkillsMarqueeSection />
               <ProjectsSection />
-              <div className="mx-auto max-w-[1040px] px-6">
+              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
                 <DashedDivider />
               </div>
               <AboutSection />
-              <div className="mx-auto max-w-[1040px] px-6">
+              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
                 <DashedDivider />
               </div>
               <ExperienceSection />
-              <div className="mx-auto max-w-[1040px] px-6">
+              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
                 <DashedDivider />
               </div>
               <ContactFooterSection />
