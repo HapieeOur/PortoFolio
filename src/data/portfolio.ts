@@ -566,6 +566,344 @@ export const portfolioData: PortfolioData = {
         },
       ],
     },
+    {
+      id: 'satu-sekolah',
+      visualKey: 'satusekolah',
+      title: 'Satu-Sekolah',
+      year: '2026',
+      statusCode: 'LIVE',
+      categories: ['backend', 'web'],
+      role: {
+        en: 'Full-Stack & Backend Developer',
+        id: 'Developer Full-Stack & Backend',
+      },
+      status: {
+        en: 'School Management Platform · Live Demo',
+        id: 'Platform Manajemen Sekolah · Live Demo',
+      },
+      summary: {
+        en: 'Integrated school management platform unifying academics, PKL internship portal, approval-based scheduling, GPS/photo attendance, and a public school portal for multi-role users.',
+        id: 'Platform manajemen sekolah terpadu yang menyatukan akademik, portal PKL, penjadwalan berbasis persetujuan, presensi GPS/foto, dan portal publik sekolah untuk berbagai peran pengguna.',
+      },
+      problem: {
+        en: 'Schools managed schedules, attendance, assessments, and PKL internship logs across spreadsheets and chat groups, creating scheduling conflicts, slow approvals, and opaque audit trails.',
+        id: 'Sekolah mengelola jadwal, presensi, penilaian, dan log PKL lewat spreadsheet serta grup chat sehingga memicu bentrok jadwal, persetujuan lambat, dan jejak audit yang tidak jelas.',
+      },
+      architecture: {
+        en: 'Built a Laravel 13 monolith with Blade, Tailwind CSS, and Spatie RBAC: approval-based schedule validation checks teacher, class, and room conflicts, while server-side middleware and policies guard attendance, tasks, exams, PKL journals, and public portal content.',
+        id: 'Membangun monolit Laravel 13 dengan Blade, Tailwind CSS, dan Spatie RBAC: validasi jadwal berbasis persetujuan memeriksa bentrok guru, kelas, dan ruangan, sementara middleware serta policy sisi server menjaga presensi, tugas, ujian, jurnal PKL, dan konten portal publik.',
+      },
+      highlights: {
+        en: [
+          'Approval-based schedule workflow validating teacher, classroom, and room conflicts before publishing',
+          'Role-scoped dashboards for admin, teachers, homeroom teachers, PKL mentors, and students with server-side authorization',
+          'GPS/photo PKL attendance, daily journals, leave requests, task submissions, and grading workflows',
+          'Public school portal for news, announcements, and events plus OTP password recovery and 96 passing tests',
+        ],
+        id: [
+          'Alur pengajuan jadwal dengan validasi bentrok guru, kelas, dan ruangan sebelum diterbitkan admin',
+          'Dasbor sesuai peran untuk admin, guru, wali kelas, pembimbing PKL, dan siswa dengan otorisasi sisi server',
+          'Presensi PKL GPS/foto, jurnal harian, izin, pengumpulan tugas, dan alur penilaian',
+          'Portal publik sekolah untuk berita, pengumuman, dan agenda plus pemulihan kata sandi OTP dan 96 pengujian lulus',
+        ],
+      },
+      tech: [
+        'Laravel 13',
+        'PHP 8.3',
+        'Blade',
+        'Tailwind CSS',
+        'Vite',
+        'Spatie RBAC',
+        'SQLite',
+        'Docker',
+      ],
+      metrics: [
+        {
+          label: { en: 'Access', id: 'Akses' },
+          value: 'Multi-Role RBAC',
+        },
+        {
+          label: { en: 'Workflow', id: 'Alur' },
+          value: 'Schedule Approval',
+        },
+        {
+          label: { en: 'Tests', id: 'Pengujian' },
+          value: '96 Passing',
+        },
+      ],
+      links: {
+        repo: 'https://github.com/HapieeOur/Satu-Sekolah',
+        demo: 'https://satu-sekolah.vercel.app',
+      },
+    },
+    {
+      id: 'gobite',
+      visualKey: 'gobite',
+      title: 'GoBite',
+      year: '2026',
+      statusCode: 'PROD',
+      categories: ['mobile'],
+      role: {
+        en: 'Mobile Developer (Flutter)',
+        id: 'Developer Mobile (Flutter)',
+      },
+      status: {
+        en: 'Restaurant Self-Ordering App',
+        id: 'Aplikasi Pemesanan Restoran Mandiri',
+      },
+      summary: {
+        en: 'Flutter restaurant ordering app with dine-in table selection, categorized menu browsing, cart & checkout, order status tracking, and a realtime admin dashboard backed by Supabase.',
+        id: 'Aplikasi pemesanan restoran berbasis Flutter dengan pilih meja dine-in, katalog menu berkategori, keranjang & checkout, lacak status pesanan, dan dasbor admin realtime di Supabase.',
+      },
+      problem: {
+        en: 'Small restaurants needed a lightweight self-ordering flow that tracks occupied tables, incoming orders, and menu availability without maintaining a custom backend server.',
+        id: 'Restoran kecil membutuhkan alur pemesanan mandiri yang ringan untuk melacak meja terpakai, pesanan masuk, dan ketersediaan menu tanpa mengelola server backend sendiri.',
+      },
+      architecture: {
+        en: 'Built a Flutter client wired directly to Supabase PostgreSQL and Realtime channels: customers pick a table, compose a cart, and submit checkout which inserts orders and order_items with trigger-generated order codes, while the admin dashboard streams live updates and manages menus.',
+        id: 'Membangun klien Flutter yang terhubung langsung ke Supabase PostgreSQL dan channel Realtime: pelanggan memilih meja, menyusun keranjang, dan checkout yang menyisipkan orders serta order_items dengan kode pesanan dari trigger, sementara dasbor admin menerima pembaruan realtime dan mengelola menu.',
+      },
+      highlights: {
+        en: [
+          'Dine-in table selection updates table occupancy state to prevent double-booking',
+          'Category-filtered menu browsing, popular-by-rating section, cart, checkout with payment method selection, and order status tracking',
+          'Admin panel with menu CRUD, order management, and live metrics for revenue and active orders via Supabase Realtime',
+          'SharedPreferences session state preserving order type and selected table number',
+        ],
+        id: [
+          'Pemilihan meja dine-in memperbarui status keterisian meja untuk mencegah pemesanan ganda',
+          'Katalog menu per kategori, bagian populer berdasarkan rating, keranjang, checkout dengan metode pembayaran, dan lacak status pesanan',
+          'Panel admin dengan CRUD menu, kelola pesanan, dan metrik realtime pendapatan serta pesanan aktif via Supabase Realtime',
+          'State sesi SharedPreferences menyimpan tipe pesanan dan nomor meja yang dipilih',
+        ],
+      },
+      tech: [
+        'Flutter',
+        'Dart',
+        'Supabase',
+        'PostgreSQL',
+        'Realtime',
+        'SharedPreferences',
+      ],
+      metrics: [
+        {
+          label: { en: 'Roles', id: 'Peran' },
+          value: 'Customer + Admin',
+        },
+        {
+          label: { en: 'Sync', id: 'Sinkronisasi' },
+          value: 'Supabase Realtime',
+        },
+        {
+          label: { en: 'Platform', id: 'Platform' },
+          value: 'Flutter App',
+        },
+      ],
+      links: {
+        repo: 'https://github.com/HapieeOur/Gobite',
+      },
+    },
+    {
+      id: 'invenlab',
+      visualKey: 'invenlab',
+      title: 'InvenLab',
+      year: '2026',
+      statusCode: 'PROD',
+      categories: ['backend'],
+      role: {
+        en: 'Backend API Developer',
+        id: 'Developer Backend API',
+      },
+      status: {
+        en: 'Laboratory Inventory REST API',
+        id: 'REST API Inventaris Laboratorium',
+      },
+      summary: {
+        en: 'Role-based REST API for laboratory equipment inventory and lending, built with Laravel Sanctum, role middleware, and stock-aware borrow and return services.',
+        id: 'REST API berbasis peran untuk inventaris dan peminjaman alat laboratorium, dibangun dengan Laravel Sanctum, middleware peran, serta layanan pinjam-kembali yang menjaga stok.',
+      },
+      problem: {
+        en: 'Lab staff needed a safe API to manage equipment catalogs and loans so students could view availability and their own loan history without exposing admin mutations.',
+        id: 'Petugas lab membutuhkan API aman untuk mengelola katalog dan peminjaman agar siswa hanya melihat ketersediaan serta riwayat pinjamannya sendiri tanpa akses ke operasi admin.',
+      },
+      architecture: {
+        en: 'Developed a Laravel 12 JSON API with Sanctum token authentication, custom CheckRole middleware (admin, petugas, siswa), FormRequest validation, API Resources, search/filter/sort/paginated equipment queries, and a PeminjamanService that validates stock and adjusts inventory on borrow and return.',
+        id: 'Membangun API JSON Laravel 12 dengan autentikasi token Sanctum, middleware CheckRole kustom (admin, petugas, siswa), validasi FormRequest, API Resource, pencarian/filter/urut/paginasi alat, serta PeminjamanService yang memvalidasi stok dan menyesuaikan inventaris saat pinjam dan kembali.',
+      },
+      highlights: {
+        en: [
+          'Role-based access control separating admin, staff (petugas), and student capabilities with custom middleware',
+          'Equipment search, condition filtering, allow-listed sorting, and pagination over related categories',
+          'Stock validation that decrements inventory on borrow and increments it on return through a dedicated service',
+          'Student-scoped loan listings with ownership checks returning 403 on cross-user access',
+        ],
+        id: [
+          'Kontrol akses berbasis peran yang memisahkan hak admin, petugas, dan siswa lewat middleware kustom',
+          'Pencarian alat, filter kondisi, pengurutan berbasis allow-list, dan paginasi beserta relasi kategori',
+          'Validasi stok yang mengurangi inventaris saat dipinjam dan menambahkannya saat dikembalikan lewat service khusus',
+          'Daftar peminjaman siswa yang dibatasi kepemilikan dengan respons 403 untuk akses data pengguna lain',
+        ],
+      },
+      tech: [
+        'Laravel 12',
+        'PHP 8.2',
+        'Sanctum',
+        'MySQL',
+        'REST API',
+        'Eloquent',
+      ],
+      metrics: [
+        {
+          label: { en: 'Access', id: 'Akses' },
+          value: '3 Roles',
+        },
+        {
+          label: { en: 'Auth', id: 'Autentikasi' },
+          value: 'Sanctum Tokens',
+        },
+        {
+          label: { en: 'Stock', id: 'Stok' },
+          value: 'Auto Adjust',
+        },
+      ],
+      links: {
+        repo: 'https://github.com/HapieeOur/InvenLab',
+      },
+    },
+    {
+      id: 'task-manager',
+      visualKey: 'taskmanager',
+      title: 'Jadwal Tugasku',
+      year: '2026',
+      statusCode: 'PROD',
+      categories: ['backend', 'web'],
+      role: {
+        en: 'Full-Stack Web Developer',
+        id: 'Developer Web Full-Stack',
+      },
+      status: {
+        en: 'Task & Weekly Schedule Manager',
+        id: 'Manajer Tugas & Jadwal Mingguan',
+      },
+      summary: {
+        en: 'Laravel task manager with a weekly calendar view, priority ordering, drag-and-drop reordering, completion tracking, reminders, and both Blade web and Sanctum API interfaces.',
+        id: 'Manajer tugas Laravel dengan tampilan kalender mingguan, prioritas, seret-lepas urutan, pelacakan selesai, pengingat, serta antarmuka web Blade dan API Sanctum.',
+      },
+      problem: {
+        en: 'Students and workers juggling college, work, and personal tasks lacked a clear weekly schedule with priority handling and reminders across web and mobile clients.',
+        id: 'Pelajar dan pekerja yang menangani kuliah, kerja, dan urusan pribadi kesulitan melihat jadwal mingguan dengan prioritas dan pengingat di klien web maupun mobile.',
+      },
+      architecture: {
+        en: 'Built a Laravel 12 app around a user-scoped Task model with query scopes (today, thisWeek, pending, completed, ordered), policy-protected CRUD, a Blade + Tailwind weekly calendar enhanced with SortableJS, and a mirrored Sanctum JSON API sharing the same domain logic and scheduled reminder command.',
+        id: 'Membangun aplikasi Laravel 12 dengan model Task milik pengguna dan query scope (today, thisWeek, pending, completed, ordered), CRUD terlindungi policy, kalender mingguan Blade + Tailwind dengan SortableJS, serta API JSON Sanctum yang berbagi logika domain dan perintah pengingat terjadwal.',
+      },
+      highlights: {
+        en: [
+          'Weekly calendar grouped by day with week navigation and today summary (total, done, pending)',
+          'Priority pinning, completion timestamps, and drag-and-drop ordering per day via SortableJS',
+          'Scheduled tasks:send-reminders command plus upcoming reminders endpoint with configurable minute offsets',
+          'Throttled web authentication and a mirrored Sanctum API for mobile or SPA clients',
+        ],
+        id: [
+          'Kalender mingguan terkelompok per hari dengan navigasi pekan dan ringkasan hari ini (total, selesai, belum)',
+          'Pin prioritas, cap waktu selesai, dan pengurutan seret-lepas per hari via SortableJS',
+          'Perintah terjadwal tasks:send-reminders serta endpoint pengingat mendatang dengan offset menit yang bisa diatur',
+          'Autentikasi web dengan throttle dan API Sanctum paralel untuk klien mobile atau SPA',
+        ],
+      },
+      tech: [
+        'Laravel 12',
+        'PHP 8.2',
+        'Blade',
+        'Tailwind CSS',
+        'Sanctum',
+        'SortableJS',
+      ],
+      metrics: [
+        {
+          label: { en: 'View', id: 'Tampilan' },
+          value: 'Weekly Calendar',
+        },
+        {
+          label: { en: 'Interface', id: 'Antarmuka' },
+          value: 'Web + API',
+        },
+        {
+          label: { en: 'Reminder', id: 'Pengingat' },
+          value: 'Scheduled',
+        },
+      ],
+      links: {
+        repo: 'https://github.com/HapieeOur/Task-Manager',
+      },
+    },
+    {
+      id: 'peminjaman-lab',
+      visualKey: 'peminjamanlab',
+      title: 'LabSystem — Peminjaman Lab',
+      year: '2026',
+      statusCode: 'PROD',
+      categories: ['backend', 'web'],
+      role: {
+        en: 'Full-Stack PHP Developer',
+        id: 'Developer PHP Full-Stack',
+      },
+      status: {
+        en: 'Lab Equipment Loan System',
+        id: 'Sistem Peminjaman Alat Lab',
+      },
+      summary: {
+        en: 'Native PHP & MySQL lab equipment lending system with student-card verification, multi-item loan requests, transactional approval workflow, and stock tracking.',
+        id: 'Sistem peminjaman alat lab berbasis PHP native & MySQL dengan verifikasi kartu pelajar, pengajuan multi-alat, alur persetujuan transaksional, dan pelacakan stok.',
+      },
+      problem: {
+        en: 'Lab officers tracked equipment loans on paper, making stock availability, student verification, and return confirmation unreliable.',
+        id: 'Petugas lab mencatat peminjaman alat di kertas sehingga ketersediaan stok, verifikasi siswa, dan konfirmasi pengembalian tidak akurat.',
+      },
+      architecture: {
+        en: 'Implemented a framework-free PHP application with session authentication, prepared MySQLi statements, role guards (admin and user), and transaction-wrapped approval and return flows that atomically adjust stock.',
+        id: 'Membangun aplikasi PHP tanpa framework dengan autentikasi sesi, prepared statement MySQLi, penjaga peran (admin dan user), serta alur persetujuan dan pengembalian berbalut transaksi yang menyesuaikan stok secara atomik.',
+      },
+      highlights: {
+        en: [
+          'Student-card upload and admin verification gate before student accounts can borrow',
+          'Multi-item loan request with date validation and live stock availability checks',
+          'Five-state workflow: waiting, approved, borrowed, returned, and rejected with a reason',
+          'Atomic stock decrement on approval and restoration on return using MySQL transactions',
+        ],
+        id: [
+          'Unggah kartu pelajar dan verifikasi admin sebelum akun siswa dapat meminjam',
+          'Pengajuan pinjam multi-alat dengan validasi tanggal dan pengecekan ketersediaan stok',
+          'Alur lima status: menunggu, disetujui, dipinjam, dikembalikan, dan ditolak beserta alasan',
+          'Pengurangan stok atomik saat disetujui dan pemulihan saat dikembalikan memakai transaksi MySQL',
+        ],
+      },
+      tech: [
+        'PHP',
+        'MySQL',
+        'MySQLi',
+        'Sessions',
+        'HTML/CSS',
+        'JavaScript',
+      ],
+      metrics: [
+        {
+          label: { en: 'Roles', id: 'Peran' },
+          value: 'Admin + Siswa',
+        },
+        {
+          label: { en: 'Workflow', id: 'Alur' },
+          value: '5 States',
+        },
+        {
+          label: { en: 'Data', id: 'Data' },
+          value: 'Prepared Statements',
+        },
+      ],
+      links: {
+        repo: 'https://github.com/HapieeOur/peminjaman-lab',
+      },
+    },
   ],
   experienceTimeline: [
     {

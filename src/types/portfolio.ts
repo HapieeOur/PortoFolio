@@ -15,7 +15,12 @@ export type ProjectVisualKey =
   | 'avms'
   | 'spc'
   | 'fiber'
-  | 'promptforge';
+  | 'promptforge'
+  | 'satusekolah'
+  | 'gobite'
+  | 'invenlab'
+  | 'taskmanager'
+  | 'peminjamanlab';
 
 export interface ProjectItem {
   id: string;

@@ -27,6 +27,11 @@ const SCHEMATIC_CODES: Record<ProjectVisualKey, string> = {
   avms: 'ARCH-04 // REST',
   spc: 'ARCH-05 // RPC',
   promptforge: 'ARCH-06 // ML',
+  satusekolah: 'ARCH-07 // SCHOOL',
+  gobite: 'ARCH-08 // ORDER',
+  invenlab: 'ARCH-09 // API',
+  taskmanager: 'ARCH-10 // PLAN',
+  peminjamanlab: 'ARCH-11 // LAB',
 };
 
 export function ProjectVisual({
@@ -72,6 +77,11 @@ export function ProjectVisual({
       {visualKey === 'avms' && <AvmsSchematic />}
       {visualKey === 'spc' && <SpcSchematic />}
       {visualKey === 'promptforge' && <PromptForgeSchematic />}
+      {visualKey === 'satusekolah' && <SatuSekolahSchematic />}
+      {visualKey === 'gobite' && <GoBiteSchematic />}
+      {visualKey === 'invenlab' && <InvenLabSchematic />}
+      {visualKey === 'taskmanager' && <TaskManagerSchematic />}
+      {visualKey === 'peminjamanlab' && <PeminjamanLabSchematic />}
     </div>
   );
 }
@@ -210,6 +220,147 @@ function PromptForgeSchematic() {
             {algo}
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function SatuSekolahSchematic() {
+  return (
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
+      <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
+        <span className="text-[var(--ink-primary)]">LARAVEL 13 · BLADE</span>
+        <span className="text-[var(--accent)]">RBAC</span>
+      </div>
+      <div className="grid grid-cols-3 gap-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        {['ADMIN', 'GURU', 'WALAS', 'PEMBIMBING', 'SISWA', 'PKL'].map(
+          (role) => (
+            <div
+              key={role}
+              className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 text-center"
+            >
+              {role}
+            </div>
+          )
+        )}
+      </div>
+      <div className="flex items-center justify-between rounded-[2px] border border-dashed border-[var(--border-strong)] px-2.5 py-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        <span>JADWAL</span>
+        <span>PRESENSI</span>
+        <span>PORTAL PUBLIK</span>
+      </div>
+    </div>
+  );
+}
+
+function GoBiteSchematic() {
+  return (
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
+      <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
+        <span className="text-[var(--ink-primary)]">GOBITE · FLUTTER</span>
+        <span className="text-[var(--accent)]">REALTIME</span>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5 font-mono text-[8px]">
+        <div className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-2 text-center text-[var(--ink-muted)]">
+          MEJA 04
+        </div>
+        <div className="rounded-[2px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-2 text-center text-[var(--accent)]">
+          CART
+        </div>
+        <div className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-2 text-center text-[var(--ink-muted)]">
+          ORDER
+        </div>
+      </div>
+      <div className="flex items-center justify-between rounded-[2px] border border-dashed border-[var(--border-strong)] px-2.5 py-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        <span>SUPABASE POSTGRES</span>
+        <span>ADMIN LIVE</span>
+      </div>
+    </div>
+  );
+}
+
+function InvenLabSchematic() {
+  return (
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
+      <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
+        <span className="text-[var(--ink-primary)]">REST · SANCTUM</span>
+        <span className="text-[var(--accent)]">ROLE GUARD</span>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5 font-mono text-[8px] text-[var(--ink-muted)]">
+        {['ADMIN', 'PETUGAS', 'SISWA'].map((role) => (
+          <div
+            key={role}
+            className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 text-center"
+          >
+            {role}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between rounded-[2px] border border-dashed border-[var(--border-strong)] px-2.5 py-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        <span>PINJAM -1</span>
+        <span className="text-[var(--accent)]">KEMBALI +1</span>
+      </div>
+    </div>
+  );
+}
+
+function TaskManagerSchematic() {
+  return (
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
+      <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
+        <span className="text-[var(--ink-primary)]">WEEKLY CALENDAR</span>
+        <span className="text-[var(--accent)]">REMINDER</span>
+      </div>
+      <div className="grid grid-cols-7 gap-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        {['S', 'S', 'R', 'K', 'J', 'S', 'M'].map((day, idx) => (
+          <div
+            key={`${day}-${idx}`}
+            className={cn(
+              'rounded-[2px] border py-2 text-center',
+              idx === 3
+                ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
+            )}
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between rounded-[2px] border border-dashed border-[var(--border-strong)] px-2.5 py-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        <span>WEB BLADE</span>
+        <span>API SANCTUM</span>
+      </div>
+    </div>
+  );
+}
+
+function PeminjamanLabSchematic() {
+  return (
+    <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
+      <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[9px]">
+        <span className="text-[var(--ink-primary)]">LABSYSTEM · PHP</span>
+        <span className="text-[var(--accent)]">TRANSAKSI</span>
+      </div>
+      <div className="flex items-center justify-between gap-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        {['MENUNGGU', 'DISETUJUI', 'DIPINJAM', 'KEMBALI'].map(
+          (status, idx) => (
+            <div
+              key={status}
+              className={cn(
+                'flex-1 rounded-[2px] border px-1 py-1.5 text-center',
+                idx === 1
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
+              )}
+            >
+              {status}
+            </div>
+          )
+        )}
+      </div>
+      <div className="flex items-center justify-between rounded-[2px] border border-dashed border-[var(--border-strong)] px-2.5 py-1 font-mono text-[8px] text-[var(--ink-muted)]">
+        <span>MYSQLI PREPARED</span>
+        <span>SESSION AUTH</span>
       </div>
     </div>
   );

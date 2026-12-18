@@ -1,6 +1,7 @@
+import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
-import { PixelTag, SharpModal } from '@/shared/components/ui';
+import { PixelTag, SharpButton, SharpModal } from '@/shared/components/ui';
 import type { ProjectItem } from '@/types/portfolio';
 import { ProjectVisual } from './ProjectVisual';
 
@@ -112,6 +113,38 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               ))}
             </div>
           </div>
+
+          {/* External links */}
+          {project.links?.repo || project.links?.demo ? (
+            <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-5">
+              {project.links.repo ? (
+                <SharpButton
+                  href={project.links.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline"
+                  size="sm"
+                >
+                  <Github className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{language === 'en' ? 'Repository' : 'Repositori'}</span>
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                </SharpButton>
+              ) : null}
+              {project.links.demo ? (
+                <SharpButton
+                  href={project.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="primary"
+                  size="sm"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Live Demo</span>
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                </SharpButton>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </SharpModal>
