@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type FormEvent } from 'react';
 import { Terminal } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';

@@ -3,6 +3,7 @@ import type {
   ButtonHTMLAttributes,
   ReactNode,
 } from 'react';
+import Link from 'next/link';
 import { cn } from '@/shared/lib/utils';
 
 export type SharpButtonVariant = 'primary' | 'outline' | 'ghost';
@@ -62,6 +63,13 @@ export function SharpButton(props: SharpButtonProps) {
       ButtonAsAnchorProps,
       keyof BaseSharpButtonProps
     >;
+    if (href.startsWith('/')) {
+      return (
+        <Link href={href} className={classes} {...anchorProps}>
+          {children}
+        </Link>
+      );
+    }
     return (
       <a href={href} className={classes} {...anchorProps}>
         {children}

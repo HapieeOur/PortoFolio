@@ -13,7 +13,8 @@ function formatWibClock(date: Date): string {
 }
 
 export function useWibClock(): string {
-  const [clock, setClock] = useState<string>(() => formatWibClock(new Date()));
+  // Stable placeholder so server HTML and the first client render match.
+  const [clock, setClock] = useState<string>('--:--:-- WIB, GMT+7');
 
   useEffect(() => {
     const updateClock = () => {

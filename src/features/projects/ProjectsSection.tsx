@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, Layers } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -43,7 +45,7 @@ export function ProjectsSection() {
             indexLabel={portfolioData.uiCopy.projects.sectionIndex}
             title={sectionTitle}
             rightSlot={
-              <SharpButton href="#/projects" variant="outline" size="sm">
+              <SharpButton href="/projects" variant="outline" size="sm">
                 <Layers
                   className="h-3.5 w-3.5"
                   strokeWidth={1.75}
@@ -79,7 +81,7 @@ export function ProjectsSection() {
                 : `Menampilkan ${featuredProjects.length} dari ${totalProjects} proyek`}
             </p>
             <a
-              href="#/projects"
+              href="/projects"
               className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:text-[var(--accent)]"
             >
               <span>

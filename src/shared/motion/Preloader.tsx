@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EDITORIAL_EASE } from './presets';
@@ -33,18 +35,19 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const [visible, setVisible] = useState<boolean>(() => {
-    if (shouldReduceMotion) return false;
-    return !hasPreloadedInSession();
-  });
+  const [visible, setVisible] = useState(false);
   const [greetingIndex, setGreetingIndex] = useState(0);
 
   useEffect(() => {
-    if (shouldReduceMotion || !visible) {
-      markPreloadedInSession();
+    if (shouldReduceMotion || hasPreloadedInSession()) {
       onCompleteRef.current?.();
       return;
     }
+    setVisible(true);
+  }, [shouldReduceMotion]);
+
+  useEffect(() => {
+    if (!visible) return;
 
     const timers: number[] = [];
 
@@ -68,7 +71,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         window.clearTimeout(timer);
       }
     };
-  }, [shouldReduceMotion, visible]);
+  }, [visible]);
 
   if (shouldReduceMotion) {
     return null;

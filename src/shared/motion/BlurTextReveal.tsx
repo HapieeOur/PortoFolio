@@ -1,3 +1,5 @@
+'use client';
+
 import { Fragment } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/shared/lib/utils';

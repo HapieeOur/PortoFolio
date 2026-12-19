@@ -1,3 +1,6 @@
+'use client';
+
+import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -8,10 +11,10 @@ import { cn } from '@/shared/lib/utils';
 import { BlurTextReveal, EDITORIAL_EASE } from '@/shared/motion';
 
 const QUICK_JUMP_LINKS = [
-  { href: '#projects', label: '01 PROJECTS' },
-  { href: '#about', label: '02 ABOUT' },
-  { href: '#experience', label: '03 EXPERIENCE' },
-  { href: '#contact', label: '04 CONTACT' },
+  { href: '/projects', label: '01 PROJECTS' },
+  { href: '/about', label: '02 ABOUT' },
+  { href: '/experience', label: '03 EXPERIENCE' },
+  { href: '/contact', label: '04 CONTACT' },
 ] as const;
 
 export function HeroSection() {
@@ -95,12 +98,12 @@ export function HeroSection() {
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3.5">
-              <SharpButton href="#projects" variant="primary" size="md">
+              <SharpButton href="/projects" variant="primary" size="md">
                 <span>{viewProjectsLabel}</span>
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </SharpButton>
 
-              <SharpButton href="#contact" variant="outline" size="md">
+              <SharpButton href="/contact" variant="outline" size="md">
                 <span>{getInTouchLabel}</span>
               </SharpButton>
             </div>
@@ -179,7 +182,7 @@ export function HeroSection() {
               </p>
               <nav aria-label={quickJumpLabel} className="grid grid-cols-2 gap-2">
                 {QUICK_JUMP_LINKS.map((item) => (
-                  <a
+                  <Link
                     key={item.href}
                     href={item.href}
                     className="bingkai-piksel flex min-h-[44px] items-center justify-between gap-2 bg-[var(--bg-inset)] px-3 font-silk text-[11px] tracking-[0.04em] text-[var(--ink-body)] transition-colors duration-150 hover:[--bingkai:var(--accent)] hover:text-[var(--ink-primary)]"
@@ -190,7 +193,7 @@ export function HeroSection() {
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                  </a>
+                  </Link>
                 ))}
               </nav>
             </div>

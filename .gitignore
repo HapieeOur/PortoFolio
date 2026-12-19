@@ -7,3 +7,9 @@ dist/
 *.log
 .vercel
 .env*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo

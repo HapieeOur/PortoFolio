@@ -1,5 +1,8 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight, Layers, LayoutGrid } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
@@ -7,10 +10,12 @@ import { SectionBadge, SharpButton } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/utils';
 import { navPillSpring, sectionReveal } from '@/shared/motion';
 import type { ProjectItem } from '@/types/portfolio';
+import { HangingClothesline } from './HangingClothesline';
 import { ProjectGridCard } from './ProjectGridCard';
 import { ProjectModal } from './ProjectModal';
 
 type FilterKey = 'all' | 'backend' | 'mobile' | 'web-ai';
+type ViewMode = 'hanging' | 'grid';
 
 const FILTER_OPTIONS: {
   key: FilterKey;
@@ -26,6 +31,7 @@ export function AllProjectsPage() {
   const { language, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('hanging');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
@@ -45,10 +51,6 @@ export function AllProjectsPage() {
   }, [activeFilter]);
 
   const totalProjects = portfolioData.projects.length;
-  const countLabel =
-    language === 'en'
-      ? `${totalProjects} PROJECTS`
-      : `${totalProjects} PROYEK`;
 
   return (
     <section
@@ -60,7 +62,7 @@ export function AllProjectsPage() {
         animate="visible"
         variants={sectionReveal}
       >
-        <SharpButton href="#hero" variant="ghost" size="sm" className="-ml-2">
+        <SharpButton href="/" variant="ghost" size="sm" className="-ml-2">
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           <span>
             {language === 'en' ? 'Back to portfolio' : 'Kembali ke portofolio'}
@@ -73,16 +75,47 @@ export function AllProjectsPage() {
             indexLabel={language === 'en' ? 'INDEX' : 'ARSIP'}
             title={language === 'en' ? 'All projects' : 'Semua proyek'}
             rightSlot={
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                {countLabel}
-              </span>
+              <div
+                role="group"
+                aria-label={language === 'en' ? 'View mode' : 'Mode tampilan'}
+                className="inline-flex items-center rounded-[3px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('hanging')}
+                  aria-pressed={viewMode === 'hanging'}
+                  className={cn(
+                    'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-wider transition-colors duration-150',
+                    viewMode === 'hanging'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  )}
+                >
+                  <Layers className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Hanging</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
+                  className={cn(
+                    'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] px-3 font-mono text-[11px] uppercase tracking-wider transition-colors duration-150',
+                    viewMode === 'grid'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  )}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Grid</span>
+                </button>
+              </div>
             }
           />
 
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
             {language === 'en'
-              ? 'Every project in the archive: production systems, client work, mobile apps, and experimental labs. Select any card to inspect the problem, architecture, and stack.'
-              : 'Seluruh proyek dalam arsip: sistem produksi, pekerjaan klien, aplikasi mobile, dan eksperimen lab. Pilih kartu mana pun untuk melihat masalah, arsitektur, dan stack-nya.'}
+              ? 'Every project in the archive: production systems, client work, mobile apps, and experimental labs. Drag the line or open a card to inspect the problem, architecture, and stack.'
+              : 'Seluruh proyek dalam arsip: sistem produksi, pekerjaan klien, aplikasi mobile, dan eksperimen lab. Geser tali atau buka kartu untuk melihat masalah, arsitektur, dan stack-nya.'}
           </p>
 
           {/* Category Filter */}
@@ -132,19 +165,26 @@ export function AllProjectsPage() {
               : `${filteredProjects.length} dari ${totalProjects} proyek`}
           </p>
 
-          {/* Archive Grid */}
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project) => (
-              <ProjectGridCard
-                key={project.id}
-                project={project}
-                onSelect={() => setSelectedProject(project)}
-              />
-            ))}
-          </div>
+          {/* Clothesline (default) or Grid view */}
+          {viewMode === 'hanging' ? (
+            <HangingClothesline
+              projects={filteredProjects}
+              onSelectProject={setSelectedProject}
+            />
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {filteredProjects.map((project) => (
+                <ProjectGridCard
+                  key={project.id}
+                  project={project}
+                  onSelect={() => setSelectedProject(project)}
+                />
+              ))}
+            </div>
+          )}
 
           {filteredProjects.length === 0 ? (
-            <div className="mt-5 bingkai-piksel bg-[var(--bg-surface)] p-8 text-center font-mono text-xs text-[var(--ink-muted)]">
+            <div className="mt-8 bingkai-piksel bg-[var(--bg-surface)] p-8 text-center font-mono text-xs text-[var(--ink-muted)]">
               {language === 'en'
                 ? 'No projects match this filter.'
                 : 'Tidak ada proyek yang sesuai filter ini.'}
@@ -154,22 +194,20 @@ export function AllProjectsPage() {
 
         {/* Page Footer Links */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--border-strong)] pt-6">
-          <a
-            href="#hero"
+          <Link
+            href="/"
             className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>{language === 'en' ? 'HOME' : 'BERANDA'}</span>
-          </a>
-          <a
-            href="#projects"
+          </Link>
+          <Link
+            href="/contact"
             className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
           >
-            <span>
-              {language === 'en' ? 'FEATURED PROJECTS' : 'PROYEK UNGGULAN'}
-            </span>
+            <span>{language === 'en' ? 'GET IN TOUCH' : 'HUBUNGI SAYA'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </motion.div>
 

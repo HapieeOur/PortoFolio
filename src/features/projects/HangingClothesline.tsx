@@ -1,6 +1,9 @@
+'use client';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
+  animate,
   AnimatePresence,
   motion,
   useAnimationFrame,
@@ -59,9 +62,11 @@ export function HangingClothesline({
   const isDraggingRef = useRef(false);
   const dragDistanceRef = useRef(0);
   const focalSlotRef = useRef(0);
+  const settleAnimRef = useRef<ReturnType<typeof animate> | null>(null);
 
   // Reset phase & focus cleanly when the filtered project list changes
   useEffect(() => {
+    settleAnimRef.current?.stop();
     phase.set(FOCUS_U);
     setHoveredSlot(null);
     focalSlotRef.current = 0;
@@ -113,6 +118,7 @@ export function HangingClothesline({
     projects.length > 0 ? projects[mobileIndex % projects.length] : null;
 
   const handlePanStart = useCallback(() => {
+    settleAnimRef.current?.stop();
     isDraggingRef.current = true;
     setIsDragging(true);
     dragDistanceRef.current = 0;
@@ -131,11 +137,39 @@ export function HangingClothesline({
     [phase, dragTilt, shouldReduceMotion]
   );
 
+  const settleIntoStack = useCallback(() => {
+    const step = 1 / slotCount;
+    const slotFloat = (phase.get() - FOCUS_U) / step;
+    const target = FOCUS_U + Math.round(slotFloat) * step;
+
+    if (shouldReduceMotion) {
+      phase.set(target);
+      return;
+    }
+
+    settleAnimRef.current?.stop();
+    // Spring settle: the hanging cards ease into an aligned stack.
+    settleAnimRef.current = animate(phase, target, {
+      type: 'spring',
+      stiffness: 130,
+      damping: 21,
+      mass: 0.7,
+    });
+  }, [phase, slotCount, shouldReduceMotion]);
+
   const handlePanEnd = useCallback(() => {
     isDraggingRef.current = false;
     setIsDragging(false);
     dragTilt.set(0);
-  }, [dragTilt]);
+    if (dragDistanceRef.current > 4) {
+      settleIntoStack();
+      // Clear after the synthetic click that follows pointerup so a drag
+      // does not also open the card, while keyboard activation still works.
+      window.setTimeout(() => {
+        dragDistanceRef.current = 0;
+      }, 0);
+    }
+  }, [dragTilt, settleIntoStack]);
 
   const handleWheel = useCallback(
     (event: React.WheelEvent<HTMLDivElement>) => {

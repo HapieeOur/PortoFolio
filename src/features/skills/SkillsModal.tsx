@@ -1,3 +1,5 @@
+'use client';
+
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
 import { PixelTag, SharpCard, SharpModal } from '@/shared/components/ui';

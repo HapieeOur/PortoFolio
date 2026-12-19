@@ -1,3 +1,5 @@
+'use client';
+
 import {
   createContext,
   useCallback,
@@ -20,9 +22,9 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-function getInitialLanguage(): Language {
+function getStoredLanguage(): Language | null {
   if (typeof window === 'undefined') {
-    return 'en';
+    return null;
   }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -32,11 +34,19 @@ function getInitialLanguage(): Language {
   } catch {
     // Ignore storage access errors in restricted contexts
   }
-  return 'en';
+  return null;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(getInitialLanguage);
+  // Start with the server-rendered default so hydration matches, then sync.
+  const [language, setLanguageState] = useState<Language>('en');
+
+  useEffect(() => {
+    const stored = getStoredLanguage();
+    if (stored) {
+      setLanguageState(stored);
+    }
+  }, []);
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);

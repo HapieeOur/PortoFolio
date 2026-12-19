@@ -1,3 +1,5 @@
+'use client';
+
 import {
   createContext,
   useCallback,
@@ -20,9 +22,9 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getInitialTheme(): Theme {
+function getStoredTheme(): Theme | null {
   if (typeof window === 'undefined') {
-    return 'dark';
+    return null;
   }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -32,11 +34,20 @@ function getInitialTheme(): Theme {
   } catch {
     // Ignore storage access errors in restricted contexts
   }
-  return 'dark';
+  return null;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  // The inline head script already paints the stored theme; start at the
+  // server default so hydration matches, then sync the React state.
+  const [theme, setThemeState] = useState<Theme>('dark');
+
+  useEffect(() => {
+    const stored = getStoredTheme();
+    if (stored) {
+      setThemeState(stored);
+    }
+  }, []);
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setThemeState(nextTheme);

@@ -1,15 +1,15 @@
+'use client';
+
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useHashRoute } from '@/app/useHashRoute';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { portfolioData } from '@/data/portfolio';
-import { useActiveSection } from '@/shared/hooks';
 import { cn } from '@/shared/lib/utils';
 import { EDITORIAL_EASE, navPillSpring } from '@/shared/motion';
-
-const NAV_SECTIONS = ['hero', 'about', 'projects', 'experience', 'contact'] as const;
 
 interface NavLinkItem {
   id: 'about' | 'projects' | 'experience' | 'contact';
@@ -18,20 +18,22 @@ interface NavLinkItem {
 }
 
 const NAV_LINKS: NavLinkItem[] = [
-  { id: 'about', href: '#about', label: { en: 'ABOUT', id: 'TENTANG' } },
-  { id: 'projects', href: '#projects', label: { en: 'PROJECTS', id: 'PROYEK' } },
-  { id: 'experience', href: '#experience', label: { en: 'EXPERIENCE', id: 'PENGALAMAN' } },
-  { id: 'contact', href: '#contact', label: { en: 'CONTACT', id: 'KONTAK' } },
+  { id: 'about', href: '/about', label: { en: 'ABOUT', id: 'TENTANG' } },
+  { id: 'projects', href: '/projects', label: { en: 'PROJECTS', id: 'PROYEK' } },
+  { id: 'experience', href: '/experience', label: { en: 'EXPERIENCE', id: 'PENGALAMAN' } },
+  { id: 'contact', href: '/contact', label: { en: 'CONTACT', id: 'KONTAK' } },
 ];
 
 export function FloatingPillNavbar() {
   const { language, toggleLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-  const { route } = useHashRoute();
-  const observedSection = useActiveSection(NAV_SECTIONS);
-  const activeSection = route === 'projects' ? 'projects' : observedSection;
+  const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -50,6 +52,8 @@ export function FloatingPillNavbar() {
     setMobileOpen(false);
   };
 
+  const isHome = pathname === '/';
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex flex-col items-center px-4 sm:top-5">
       <nav
@@ -57,25 +61,25 @@ export function FloatingPillNavbar() {
         data-kursor-navbar=""
         className="glass pointer-events-auto flex items-center justify-between gap-1.5 rounded-full px-2 py-1.5 transition-transform duration-300 data-[dibidik]:scale-[1.035] sm:gap-2"
       >
-        <a
-          href="#hero"
+        <Link
+          href="/"
           onClick={handleLinkClick}
           aria-label={`${portfolioData.identity.fullName} — Home`}
           className={cn(
             'relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-3.5 font-pixel text-sm tracking-wide transition-colors duration-200',
-            activeSection === 'hero'
+            isHome
               ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
               : 'text-[var(--ink-primary)] hover:bg-[var(--bg-inset)]'
           )}
         >
           {portfolioData.identity.monogram}
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-0.5 md:flex">
           {NAV_LINKS.map((item) => {
-            const isActive = activeSection === item.id;
+            const isActive = pathname === item.href;
             return (
-              <a
+              <Link
                 key={item.id}
                 href={item.href}
                 className={cn(
@@ -94,7 +98,7 @@ export function FloatingPillNavbar() {
                   />
                 ) : null}
                 <span className="relative z-10">{t(item.label)}</span>
-              </a>
+              </Link>
             );
           })}
         </div>
@@ -160,9 +164,9 @@ export function FloatingPillNavbar() {
           >
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
-                const isActive = activeSection === item.id;
+                const isActive = pathname === item.href;
                 return (
-                  <a
+                  <Link
                     key={item.id}
                     href={item.href}
                     onClick={handleLinkClick}
@@ -180,7 +184,7 @@ export function FloatingPillNavbar() {
                         className="h-1.5 w-1.5 bg-[var(--accent)]"
                       />
                     ) : null}
-                  </a>
+                  </Link>
                 );
               })}
             </div>

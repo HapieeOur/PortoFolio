@@ -1,4 +1,7 @@
+'use client';
+
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowUp,
   Check,
@@ -21,11 +24,11 @@ import { TerminalEasterEgg } from './TerminalEasterEgg';
 const EMAIL_ADDRESS = 'miftakhulhafi1249@gmail.com';
 
 const FOOTER_NAV_LINKS = [
-  { href: '#hero', label: { en: 'HOME', id: 'BERANDA' } },
-  { href: '#about', label: { en: 'ABOUT', id: 'TENTANG' } },
-  { href: '#projects', label: { en: 'PROJECTS', id: 'PROYEK' } },
-  { href: '#experience', label: { en: 'EXPERIENCE', id: 'PENGALAMAN' } },
-  { href: '#contact', label: { en: 'CONTACT', id: 'KONTAK' } },
+  { href: '/', label: { en: 'HOME', id: 'BERANDA' } },
+  { href: '/about', label: { en: 'ABOUT', id: 'TENTANG' } },
+  { href: '/projects', label: { en: 'PROJECTS', id: 'PROYEK' } },
+  { href: '/experience', label: { en: 'EXPERIENCE', id: 'PENGALAMAN' } },
+  { href: '/contact', label: { en: 'CONTACT', id: 'KONTAK' } },
 ];
 
 function SocialIcon({ id }: { id: SocialLink['id'] }) {
@@ -139,13 +142,13 @@ export function ContactFooterSection() {
             className="flex flex-wrap items-center gap-x-5 gap-y-2"
           >
             {FOOTER_NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-primary)]"
               >
                 {t(link.label)}
-              </a>
+              </Link>
             ))}
           </nav>
 

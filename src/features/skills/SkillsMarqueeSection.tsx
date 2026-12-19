@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';

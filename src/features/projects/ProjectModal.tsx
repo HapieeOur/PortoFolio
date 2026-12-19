@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';

@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useId, type ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 
@@ -52,12 +55,15 @@ export function SharpModal({
         }
       }}
     >
-      <div
+      <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         aria-label={!title ? ariaLabel ?? 'Dialog' : undefined}
         data-kursor="asli"
+        initial={{ opacity: 0, y: 14, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           'relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--ink-primary)] sm:p-8',
           className
@@ -85,7 +91,7 @@ export function SharpModal({
         </div>
 
         {children}
-      </div>
+      </motion.div>
     </div>
   );
 }
