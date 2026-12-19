@@ -6,7 +6,7 @@ export interface ClotheslineProps {
 
 /**
  * Diagonal wire that the cards hang from. The endpoint track matches the
- * card anchors in ProjectCard: (92%, 14%) up to (18%, 50%).
+ * card anchors in ProjectCard and runs past both viewport edges.
  */
 export function Clothesline({ className }: ClotheslineProps) {
   return (
@@ -26,19 +26,19 @@ export function Clothesline({ className }: ClotheslineProps) {
         </linearGradient>
       </defs>
       <line
-        x1="180"
-        y1="300"
-        x2="920"
-        y2="84"
+        x1="1200"
+        y1="32"
+        x2="0"
+        y2="627"
         stroke="rgba(0, 0, 0, 0.45)"
         strokeWidth="4"
         vectorEffect="non-scaling-stroke"
       />
       <line
-        x1="180"
-        y1="298"
-        x2="920"
-        y2="82"
+        x1="1200"
+        y1="30"
+        x2="0"
+        y2="625"
         stroke="url(#showcaseWire)"
         strokeWidth="2.5"
         vectorEffect="non-scaling-stroke"

@@ -15,11 +15,16 @@ import type { ShowcaseProject } from './types';
 
 export const FOCUS_U = 0.78;
 
-const normalizeUnit = (value: number) => ((value % 1) + 1) % 1;
+// Tunable geometry for the hanging stage.
+export const CARD_WIDTH = 'clamp(420px, 38vw, 760px)';
+const FOCUS_X = 0.6; // card anchor at the focus point, as a share of stage width
+const FOCUS_Y = 0.55; // slightly below the vertical center
+const TRACK_START_X = 1.12; // back anchor, past the right edge
+const TRACK_START_Y = 0.12;
+const TRACK_DX = (TRACK_START_X - FOCUS_X) / FOCUS_U;
+const TRACK_DY = (FOCUS_Y - TRACK_START_Y) / FOCUS_U;
 
-// Spreads cards near the focus point while compressing the distant ones,
-// which also gives the hanging cards room to breathe on the wire.
-const TRACK_CURVE = 1.8;
+const normalizeUnit = (value: number) => ((value % 1) + 1) % 1;
 
 export interface ProjectCardProps {
   project: ShowcaseProject;
@@ -60,21 +65,25 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const slotSize = 1 / count;
 
-  // Raw ring position, then a curved track position so neighbours near the
-  // focus are spaced further apart.
+  // Raw ring position, then pixel offsets along the diagonal wire. Pixel
+  // transforms keep every frame on the compositor.
   const u = useTransform(progress, (value) =>
     normalizeUnit(value - index * slotSize)
   );
-  const track = useTransform(u, (value) => Math.pow(value, TRACK_CURVE));
 
-  // Pixel offsets instead of left/top keeps every frame on the compositor.
-  const x = useTransform(track, (value) => (0.92 - 0.74 * value) * stageWidth);
-  const y = useTransform(track, (value) => (0.14 + 0.36 * value) * stageHeight);
-  const scale = useTransform(track, (value) => 0.55 + 0.42 * value);
-  const z = useTransform(track, (value) => Math.round(-120 + value * 220));
-  const rotateY = useTransform(track, (value) => -25 + value * 5);
-  const opacity = useTransform(u, [0, 0.1, 0.82, 0.92, 1], [0, 1, 1, 0, 0]);
-  const zIndex = useTransform(track, (value) => Math.round(value * 100));
+  const x = useTransform(
+    u,
+    (value) => (TRACK_START_X - TRACK_DX * value) * stageWidth
+  );
+  const y = useTransform(
+    u,
+    (value) => (TRACK_START_Y + TRACK_DY * value) * stageHeight
+  );
+  const scale = useTransform(u, (value) => 0.5 + 0.45 * value);
+  const z = useTransform(u, (value) => Math.round(-180 + 280 * value));
+  const rotateY = useTransform(u, (value) => -25 + value * 5);
+  const opacity = useTransform(u, [0, 0.08, 0.84, 0.94, 1], [0, 1, 1, 0, 0]);
+  const zIndex = useTransform(u, (value) => Math.round(value * 100));
 
   const pendulumRotate = usePendulum({
     velocity,
@@ -132,8 +141,8 @@ export function ProjectCard({
 
   return (
     <motion.div
-      style={{ x, y, zIndex, opacity }}
-      className="pointer-events-none absolute top-0 left-0 w-[230px] will-change-transform xl:w-[262px]"
+      style={{ x, y, zIndex, opacity, width: CARD_WIDTH }}
+      className="pointer-events-none absolute top-0 left-0 will-change-transform"
     >
       {/* Center the card on the wire anchor */}
       <div className="-translate-x-1/2">
@@ -196,7 +205,7 @@ export function ProjectCard({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'jepitan absolute -top-[22px] left-1/2 z-30 -translate-x-1/2 rotate-[4deg] transition-all duration-200',
+                      'jepitan absolute -top-[22px] left-1/2 z-30 origin-bottom -translate-x-1/2 rotate-[4deg] scale-150 transition-all duration-200',
                       pinsLeaving ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
                     )}
                   />

@@ -28,6 +28,14 @@ import type { ShowcaseProject } from './types';
 const VIEW_STORAGE_KEY = 'vyee-projects-view';
 const SLOT_LIMIT = 7;
 
+// Tunables for the hanging mode.
+const AUTO_SPEED = 0.04; // ring units per second (~3.5s per card at 7 slots)
+const RESUME_DELAY = 1700; // ms of inactivity before autoplay eases back in
+const AUTO_EASE_MS = 700; // ms to ramp autoplay from 0 to full speed
+const PERSPECTIVE = 900; // px, closer camera for the oversized cards
+const ACTIVE_HYSTERESIS = 0.02; // u margin before the active card can change
+const ACTIVE_DEBOUNCE_MS = 160; // minimum ms between active card changes
+
 interface DetailState {
   slug: string;
   stage: DetailStage;
@@ -80,6 +88,19 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
   const [activeSlot, setActiveSlot] = useState(0);
   const activeSlotRef = useRef(0);
+  const lastActiveChange = useRef(0);
+
+  // Autoplay bookkeeping: weight ramps up after idle, drops to zero instantly
+  // on any manual input.
+  const lastInteractionRef = useRef(0);
+  const autoplayWeightRef = useRef(0);
+  const momentumRef = useRef<ReturnType<typeof animate> | null>(null);
+
+  const noteInteraction = useCallback(() => {
+    lastInteractionRef.current = performance.now();
+    autoplayWeightRef.current = 0;
+    momentumRef.current?.stop();
+  }, []);
 
   const [mode, setMode] = useState<ProjectViewMode>('hanging');
   const [pinsLeaving, setPinsLeaving] = useState(false);
@@ -103,14 +124,43 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     (project) => project.slug === activeProject.slug
   );
 
-  // Shared clock for the idle sway, sampled at 20fps instead of every frame.
+  // Shared clock for the idle sway (sampled at 20fps) plus the autoplay drift.
   const lastSwayTick = useRef(-1);
-  useAnimationFrame((time) => {
-    if (shouldReduceMotion) return;
-    const tick = Math.floor(time / 50);
-    if (tick !== lastSwayTick.current) {
-      lastSwayTick.current = tick;
-      swayTime.set(time / 1000);
+  useAnimationFrame((time, delta) => {
+    if (!shouldReduceMotion) {
+      const tick = Math.floor(time / 50);
+      if (tick !== lastSwayTick.current) {
+        lastSwayTick.current = tick;
+        swayTime.set(time / 1000);
+      }
+    }
+
+    const canAuto =
+      !shouldReduceMotion &&
+      mode === 'hanging' &&
+      !detail &&
+      document.visibilityState === 'visible';
+
+    if (!canAuto) {
+      autoplayWeightRef.current = 0;
+      return;
+    }
+
+    const idleFor = performance.now() - lastInteractionRef.current;
+    if (idleFor > RESUME_DELAY) {
+      autoplayWeightRef.current = Math.min(
+        1,
+        autoplayWeightRef.current + delta / AUTO_EASE_MS
+      );
+    } else {
+      autoplayWeightRef.current = 0;
+    }
+
+    if (autoplayWeightRef.current > 0) {
+      rawProgress.set(
+        rawProgress.get() +
+          AUTO_SPEED * autoplayWeightRef.current * (delta / 1000)
+      );
     }
   });
 
@@ -144,8 +194,18 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     });
 
     if (bestSlot !== activeSlotRef.current) {
-      activeSlotRef.current = bestSlot;
-      setActiveSlot(bestSlot);
+      const currentDiff = Math.abs(
+        normalizeUnit(value - activeSlotRef.current / slotCount) - FOCUS_U
+      );
+      const now = performance.now();
+      if (
+        bestDiff < currentDiff - ACTIVE_HYSTERESIS &&
+        now - lastActiveChange.current > ACTIVE_DEBOUNCE_MS
+      ) {
+        lastActiveChange.current = now;
+        activeSlotRef.current = bestSlot;
+        setActiveSlot(bestSlot);
+      }
     }
 
     const next = [...slotProjectsRef.current];
@@ -193,6 +253,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
+      noteInteraction();
       rawProgress.set(
         rawProgress.get() + (event.deltaY + event.deltaX) * 0.0004
       );
@@ -200,41 +261,59 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
     node.addEventListener('wheel', handleWheel, { passive: false });
     return () => node.removeEventListener('wheel', handleWheel);
-  }, [mode, detail, rawProgress]);
+  }, [mode, detail, rawProgress, noteInteraction]);
 
   const handlePanStart = useCallback(() => {
+    noteInteraction();
     dragDistanceRef.current = 0;
-  }, []);
+  }, [noteInteraction]);
 
   const handlePan = useCallback(
     (_event: PointerEvent | MouseEvent | TouchEvent, info: PanInfo) => {
+      noteInteraction();
       dragDistanceRef.current += Math.abs(info.delta.x) + Math.abs(info.delta.y);
       rawProgress.set(rawProgress.get() - info.delta.x * 0.00095);
     },
-    [rawProgress]
+    [rawProgress, noteInteraction]
   );
 
-  const handlePanEnd = useCallback(() => {
-    // Clear after the synthetic click that follows pointerup so a drag does
-    // not also open the card.
-    window.setTimeout(() => {
-      dragDistanceRef.current = 0;
-    }, 0);
-  }, []);
+  const handlePanEnd = useCallback(
+    (_event: PointerEvent | MouseEvent | TouchEvent, info: PanInfo) => {
+      noteInteraction();
+      // Carry the release velocity into a short coast before autoplay resumes.
+      const momentum = -info.velocity.x * 0.00035;
+      if (Math.abs(momentum) > 0.004) {
+        momentumRef.current?.stop();
+        momentumRef.current = animate(
+          rawProgress,
+          rawProgress.get() + momentum,
+          { duration: 0.9, ease: [0.16, 1, 0.3, 1] }
+        );
+      }
+      // Clear after the synthetic click that follows pointerup so a drag does
+      // not also open the card.
+      window.setTimeout(() => {
+        dragDistanceRef.current = 0;
+      }, 0);
+    },
+    [rawProgress, noteInteraction]
+  );
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (mode !== 'hanging') return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
         event.preventDefault();
+        noteInteraction();
         rawProgress.set(rawProgress.get() + 1 / slotCount);
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
         event.preventDefault();
+        noteInteraction();
         rawProgress.set(rawProgress.get() - 1 / slotCount);
       }
     },
-    [mode, rawProgress, slotCount]
+    [mode, rawProgress, slotCount, noteInteraction]
   );
 
   const switchMode = useCallback(
@@ -367,9 +446,9 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
         }
       />
 
-      <div className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+      <div className="mt-3 flex flex-col items-start gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:gap-3">
         <span>{showcaseCount} PROJECTS</span>
-        <span aria-hidden="true" className="text-[var(--ink-subtle)]">·</span>
+        <span aria-hidden="true" className="hidden text-[var(--ink-subtle)] sm:inline">·</span>
         <span>
           {isEn
             ? 'Drag or scroll the line · click a card to open it'
@@ -378,10 +457,13 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
       </div>
 
       {mode === 'hanging' ? (
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-          {/* Active project readout */}
-          <aside className="lg:col-span-4" aria-live="polite">
-            <div className="bingkai-piksel h-full bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="relative mt-6 flex flex-col gap-5 lg:mx-[calc(50%-50vw)] lg:mt-10 lg:block lg:h-[clamp(480px,calc(100svh-260px),860px)]">
+          {/* Active project readout, floating over the scene */}
+          <aside
+            aria-live="polite"
+            className="relative z-20 w-full lg:pointer-events-none lg:absolute lg:top-[26%] lg:left-[clamp(24px,6vw,96px)] lg:w-[clamp(360px,32vw,440px)]"
+          >
+            <div className="pointer-events-auto relative bingkai-piksel bg-[var(--bg-surface)]/88 p-5 backdrop-blur-md sm:p-6">
               <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 <span>
                   {String(activeProjectIndex + 1).padStart(2, '0')} / {showcaseCount}
@@ -389,13 +471,13 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
                 <span className="text-[var(--accent)]">{activeProject.status}</span>
               </div>
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={activeProject.slug}
                   initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="pt-4"
                 >
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
@@ -437,7 +519,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
             </div>
           </aside>
 
-          {/* 3D scene */}
+          {/* Full-area 3D scene */}
           <motion.div
             ref={stageRef}
             role="group"
@@ -449,8 +531,8 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
             onPan={handlePan}
             onPanEnd={handlePanEnd}
             onKeyDown={handleKeyDown}
-            style={{ perspective: 1200, transformStyle: 'preserve-3d' }}
-            className="relative h-[560px] touch-pan-y overflow-hidden select-none focus-visible:outline-none lg:col-span-8 xl:h-[620px]"
+            style={{ perspective: PERSPECTIVE, transformStyle: 'preserve-3d' }}
+            className="relative h-[400px] w-full touch-pan-y overflow-hidden select-none focus-visible:outline-none sm:h-[500px] lg:absolute lg:inset-0 lg:h-full"
           >
             <div
               aria-hidden="true"
