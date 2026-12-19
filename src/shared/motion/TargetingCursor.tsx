@@ -93,7 +93,10 @@ export function TargetingCursor() {
 
       const el = document.elementFromPoint(event.clientX, event.clientY);
 
-      if (el?.closest('[data-kursor="asli"]')) {
+      if (
+        el?.closest('[data-kursor="asli"]') ||
+        el?.closest('[data-kursor="grab"]')
+      ) {
         reticle.removeAttribute('data-tampil');
         reticle.removeAttribute('data-membidik');
         clearDibidik();

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -7,11 +8,53 @@ import { FloatingPillNavbar } from '@/features/navbar/FloatingPillNavbar';
 import { HeroSection } from '@/features/hero/HeroSection';
 import { SkillsMarqueeSection } from '@/features/skills/SkillsMarqueeSection';
 import { ProjectsSection } from '@/features/projects/ProjectsSection';
+import { AllProjectsPage } from '@/features/projects/AllProjectsPage';
 import { AboutSection } from '@/features/about/AboutSection';
 import { ExperienceSection } from '@/features/experience/ExperienceSection';
 import { ContactFooterSection } from '@/features/contact/ContactFooterSection';
+import { useHashRoute } from './useHashRoute';
+
+function HomeSections() {
+  return (
+    <>
+      <HeroSection />
+      <SkillsMarqueeSection />
+      <ProjectsSection />
+      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
+        <DashedDivider />
+      </div>
+      <AboutSection />
+      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
+        <DashedDivider />
+      </div>
+      <ExperienceSection />
+      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
+        <DashedDivider />
+      </div>
+      <ContactFooterSection />
+    </>
+  );
+}
 
 export default function App() {
+  const { route, hash } = useHashRoute();
+
+  useEffect(() => {
+    if (route === 'projects') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    const sectionId = hash.replace(/^#/, '');
+    if (!sectionId || sectionId.startsWith('/')) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [route, hash]);
+
   return (
     <ThemeProvider>
       <LanguageProvider>
@@ -25,23 +68,9 @@ export default function App() {
             </a>
             <Preloader />
             <TargetingCursor />
-            <FloatingPillNavbar />
+            <FloatingPillNavbar key={route} />
             <main id="main-content">
-              <HeroSection />
-              <SkillsMarqueeSection />
-              <ProjectsSection />
-              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-                <DashedDivider />
-              </div>
-              <AboutSection />
-              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-                <DashedDivider />
-              </div>
-              <ExperienceSection />
-              <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-                <DashedDivider />
-              </div>
-              <ContactFooterSection />
+              {route === 'projects' ? <AllProjectsPage /> : <HomeSections />}
             </main>
           </div>
         </MotionConfig>

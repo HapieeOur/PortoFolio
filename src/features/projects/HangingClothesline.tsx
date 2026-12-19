@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Pause,
-  Play,
-} from 'lucide-react';
-import {
-  animate,
   AnimatePresence,
   motion,
   useAnimationFrame,
@@ -58,26 +51,17 @@ export function HangingClothesline({
   const swayTime = useMotionValue(0);
   const dragTilt = useSpring(0, { stiffness: 220, damping: 22 });
 
-  const [isPlaying, setIsPlaying] = useState(!shouldReduceMotion);
+  const [isDragging, setIsDragging] = useState(false);
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
   const [focalSlot, setFocalSlot] = useState(0);
   const [mobileIndex, setMobileIndex] = useState(0);
 
   const isDraggingRef = useRef(false);
-  const isSteppingRef = useRef(false);
   const dragDistanceRef = useRef(0);
   const focalSlotRef = useRef(0);
-  const phaseAnimRef = useRef<ReturnType<typeof animate> | null>(null);
-
-  // Sync play state when OS reduced-motion setting changes
-  useEffect(() => {
-    setIsPlaying(!shouldReduceMotion);
-  }, [shouldReduceMotion]);
 
   // Reset phase & focus cleanly when the filtered project list changes
   useEffect(() => {
-    phaseAnimRef.current?.stop();
-    isSteppingRef.current = false;
     phase.set(FOCUS_U);
     setHoveredSlot(null);
     focalSlotRef.current = 0;
@@ -92,10 +76,8 @@ export function HangingClothesline({
     }
 
     if (
-      isPlaying &&
       hoveredSlot === null &&
       !isDraggingRef.current &&
-      !isSteppingRef.current &&
       !shouldReduceMotion &&
       projects.length > 0
     ) {
@@ -130,46 +112,9 @@ export function HangingClothesline({
   const mobileProject =
     projects.length > 0 ? projects[mobileIndex % projects.length] : null;
 
-  const stepClothesline = useCallback(
-    (direction: 1 | -1) => {
-      if (projects.length === 0) return;
-      phaseAnimRef.current?.stop();
-
-      const currentPhase = phase.get();
-      const step = 1 / slotCount;
-      const currentSlotFloat = (currentPhase - FOCUS_U) / step;
-      const targetSlot =
-        direction === 1
-          ? Math.floor(currentSlotFloat + 0.15) + 1
-          : Math.ceil(currentSlotFloat - 0.15) - 1;
-      const targetPhase = FOCUS_U + targetSlot * step;
-
-      if (shouldReduceMotion) {
-        phase.set(targetPhase);
-        return;
-      }
-
-      dragTilt.set(direction * -2.8);
-      isSteppingRef.current = true;
-      phaseAnimRef.current = animate(phase, targetPhase, {
-        duration: 0.62,
-        ease: [0.22, 1, 0.36, 1],
-        onComplete: () => {
-          isSteppingRef.current = false;
-          dragTilt.set(0);
-        },
-        onStop: () => {
-          isSteppingRef.current = false;
-        },
-      });
-    },
-    [projects.length, phase, slotCount, shouldReduceMotion, dragTilt]
-  );
-
   const handlePanStart = useCallback(() => {
-    phaseAnimRef.current?.stop();
-    isSteppingRef.current = false;
     isDraggingRef.current = true;
+    setIsDragging(true);
     dragDistanceRef.current = 0;
   }, []);
 
@@ -188,6 +133,7 @@ export function HangingClothesline({
 
   const handlePanEnd = useCallback(() => {
     isDraggingRef.current = false;
+    setIsDragging(false);
     dragTilt.set(0);
   }, [dragTilt]);
 
@@ -196,7 +142,6 @@ export function HangingClothesline({
       // Only scrub on horizontal trackpad swipes so normal vertical scroll stays untouched
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 2) {
         event.preventDefault();
-        phaseAnimRef.current?.stop();
         phase.set(phase.get() + event.deltaX * 0.00045);
       }
     },
@@ -233,13 +178,13 @@ export function HangingClothesline({
       ? language === 'en'
         ? 'INSPECTING'
         : 'INSPEKSI'
-      : isPlaying && !shouldReduceMotion
+      : isDragging
         ? language === 'en'
-          ? 'LOOPING'
-          : 'BERPUTAR'
+          ? 'DRAGGING'
+          : 'MENGGESER'
         : language === 'en'
-          ? 'PAUSED'
-          : 'JEDA';
+          ? 'DRAG TO BROWSE'
+          : 'GESER UNTUK JELAJAH';
 
   return (
     <div className="mt-8">
@@ -248,7 +193,7 @@ export function HangingClothesline({
         {/* Left Pinned Editorial Panel */}
         <div className="relative z-20 lg:col-span-4 lg:w-[370px] xl:w-[400px]">
           <div className="bingkai-piksel bg-[var(--bg-surface)] p-6">
-            {/* Top Counter & Tactile Controls */}
+            {/* Top Counter & Drag Status */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
               <div className="space-y-1">
                 <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-primary)]">
@@ -259,58 +204,11 @@ export function HangingClothesline({
                     aria-hidden="true"
                     className={cn(
                       'inline-block h-1.5 w-1.5',
-                      isPlaying && hoveredSlot === null && !shouldReduceMotion
-                        ? 'bg-[var(--accent)]'
-                        : 'bg-[var(--ink-muted)]'
+                      isDragging ? 'bg-[var(--accent)]' : 'bg-[var(--ink-muted)]'
                     )}
                   />
                   <span>{statusLabel}</span>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => stepClothesline(-1)}
-                  aria-label={
-                    language === 'en' ? 'Previous project' : 'Proyek sebelumnya'
-                  }
-                  className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bingkai-piksel bg-[var(--bg-inset)] text-[var(--ink-primary)] hover:[--bingkai:var(--accent)] hover:text-[var(--accent)]"
-                >
-                  <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((prev) => !prev)}
-                  disabled={shouldReduceMotion}
-                  aria-label={
-                    isPlaying
-                      ? language === 'en'
-                        ? 'Pause clothesline loop'
-                        : 'Jeda putaran jemuran'
-                      : language === 'en'
-                        ? 'Play clothesline loop'
-                        : 'Putar jemuran'
-                  }
-                  aria-pressed={!isPlaying}
-                  className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bingkai-piksel bg-[var(--bg-inset)] text-[var(--ink-primary)] hover:[--bingkai:var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-45"
-                >
-                  {isPlaying && !shouldReduceMotion ? (
-                    <Pause className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Play className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepClothesline(1)}
-                  aria-label={
-                    language === 'en' ? 'Next project' : 'Proyek berikutnya'
-                  }
-                  className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bingkai-piksel bg-[var(--bg-inset)] text-[var(--ink-primary)] hover:[--bingkai:var(--accent)] hover:text-[var(--accent)]"
-                >
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
               </div>
             </div>
 
@@ -370,8 +268,8 @@ export function HangingClothesline({
 
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
             {language === 'en'
-              ? 'Hover card to inspect · Drag stage to scrub'
-              : 'Arahkan kursor untuk inspeksi · Geser panggung'}
+              ? 'Drag the line to browse · Click a card to inspect'
+              : 'Geser garis untuk jelajah · Klik kartu untuk inspeksi'}
           </p>
         </div>
 
@@ -387,7 +285,11 @@ export function HangingClothesline({
             WebkitMaskImage:
               'linear-gradient(to right, transparent 0%, black 7%, black 97%, transparent 100%)',
           }}
-          className="clothesline-stage relative h-[560px] overflow-hidden select-none touch-pan-y lg:col-span-8 xl:h-[600px]"
+          data-kursor="grab"
+          onPointerDown={() => {
+            dragDistanceRef.current = 0;
+          }}
+          className="clothesline-stage relative h-[560px] cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing lg:col-span-8 xl:h-[600px]"
           aria-label={
             language === 'en'
               ? '3D hanging clothesline project gallery'
@@ -543,7 +445,7 @@ export function HangingClothesline({
           </motion.div>
         </div>
 
-        {/* Mobile Controls + Active Project Details */}
+        {/* Mobile Counter + Active Project Details */}
         <div className="mt-6 bingkai-piksel bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
             <span className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink-muted)]">
@@ -551,28 +453,9 @@ export function HangingClothesline({
               {String(projects.length).padStart(2, '0')}
             </span>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => stepMobile(-1)}
-                aria-label={
-                  language === 'en' ? 'Previous project' : 'Proyek sebelumnya'
-                }
-                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bingkai-piksel bg-[var(--bg-inset)] text-[var(--ink-primary)] hover:[--bingkai:var(--accent)] hover:text-[var(--accent)]"
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepMobile(1)}
-                aria-label={
-                  language === 'en' ? 'Next project' : 'Proyek berikutnya'
-                }
-                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bingkai-piksel bg-[var(--bg-inset)] text-[var(--ink-primary)] hover:[--bingkai:var(--accent)] hover:text-[var(--accent)]"
-              >
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              {language === 'en' ? 'SWIPE TO BROWSE' : 'GESER UNTUK JELAJAH'}
+            </span>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[var(--ink-body)]">
@@ -716,7 +599,7 @@ function ClotheslineCard({
           data-fokus={isActiveFocus ? 'true' : 'false'}
           onClick={onSelect}
           aria-label={`${project.title} — ${t(project.role)}`}
-          className="kartu-gantung block w-full cursor-pointer p-2.5 pb-3 text-left focus-visible:outline-none"
+          className="kartu-gantung block w-full cursor-grab p-2.5 pb-3 text-left focus-visible:outline-none active:cursor-grabbing"
         >
           <ProjectVisual visualKey={project.visualKey} variant="print" />
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useHashRoute } from '@/app/useHashRoute';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { portfolioData } from '@/data/portfolio';
@@ -26,7 +27,9 @@ const NAV_LINKS: NavLinkItem[] = [
 export function FloatingPillNavbar() {
   const { language, toggleLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-  const activeSection = useActiveSection(NAV_SECTIONS);
+  const { route } = useHashRoute();
+  const observedSection = useActiveSection(NAV_SECTIONS);
+  const activeSection = route === 'projects' ? 'projects' : observedSection;
   const shouldReduceMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
 

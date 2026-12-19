@@ -281,6 +281,7 @@ export const portfolioData: PortfolioData = {
       visualKey: 'wirapos',
       title: 'WiraPOS',
       year: '2026',
+      featured: true,
       statusCode: 'LIVE',
       categories: ['backend'],
       role: {
@@ -340,6 +341,7 @@ export const portfolioData: PortfolioData = {
       visualKey: 'fiber',
       title: 'Fiber Monitoring Bot',
       year: '2026',
+      featured: true,
       statusCode: 'LIVE',
       categories: ['backend', 'ai-tools'],
       role: {
@@ -397,6 +399,7 @@ export const portfolioData: PortfolioData = {
       visualKey: 'avms',
       title: 'AVMS — PT ALDM',
       year: '2026',
+      featured: true,
       statusCode: 'INTERNAL',
       categories: ['backend', 'mobile'],
       role: {
@@ -455,6 +458,7 @@ export const portfolioData: PortfolioData = {
       visualKey: 'spc',
       title: 'SPC Sosro Pallet Counter',
       year: '2026',
+      featured: true,
       statusCode: 'ARCH',
       categories: ['mobile', 'backend'],
       role: {
@@ -512,6 +516,7 @@ export const portfolioData: PortfolioData = {
       visualKey: 'promptforge',
       title: 'PromptForge & ML Labs',
       year: '2026',
+      featured: true,
       statusCode: 'LABS',
       categories: ['web', 'ai-tools'],
       role: {

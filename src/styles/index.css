@@ -70,6 +70,16 @@ body [data-kursor="asli"] .kursor-teks * {
   cursor: text !important;
 }
 
+body [data-kursor="grab"],
+body [data-kursor="grab"] * {
+  cursor: grab !important;
+}
+
+body [data-kursor="grab"]:active,
+body [data-kursor="grab"]:active * {
+  cursor: grabbing !important;
+}
+
 .kursor-bidik {
   z-index: 1000;
   position: fixed;
