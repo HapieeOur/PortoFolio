@@ -17,12 +17,19 @@ export const FOCUS_U = 0.78;
 
 const normalizeUnit = (value: number) => ((value % 1) + 1) % 1;
 
+// Spreads cards near the focus point while compressing the distant ones,
+// which also gives the hanging cards room to breathe on the wire.
+const TRACK_CURVE = 1.8;
+
 export interface ProjectCardProps {
   project: ShowcaseProject;
   index: number;
   count: number;
   progress: MotionValue<number>;
+  velocity: MotionValue<number>;
   swayTime: MotionValue<number>;
+  stageWidth: number;
+  stageHeight: number;
   activeIndex: number;
   mode: ProjectViewMode;
   detailOpen: boolean;
@@ -38,7 +45,10 @@ export function ProjectCard({
   index,
   count,
   progress,
+  velocity,
   swayTime,
+  stageWidth,
+  stageHeight,
   activeIndex,
   mode,
   detailOpen,
@@ -50,21 +60,24 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const slotSize = 1 / count;
 
-  // Position along the diagonal wire, derived from the shared progress value.
+  // Raw ring position, then a curved track position so neighbours near the
+  // focus are spaced further apart.
   const u = useTransform(progress, (value) =>
     normalizeUnit(value - index * slotSize)
   );
-  const left = useTransform(u, (value) => `${92 - 74 * value}%`);
-  const top = useTransform(u, (value) => `${14 + 36 * value}%`);
-  const scale = useTransform(u, (value) => 0.55 + 0.42 * value);
-  const z = useTransform(u, (value) => Math.round(-120 + value * 220));
-  const rotateY = useTransform(u, (value) => -25 + value * 5);
-  const opacity = useTransform(u, [0, 0.1, 0.82, 0.92, 1], [0, 1, 1, 0, 0]);
-  const zIndex = useTransform(u, (value) => Math.round(value * 100));
+  const track = useTransform(u, (value) => Math.pow(value, TRACK_CURVE));
 
-  // Mass, phase and period come from the slot index inside the hook.
+  // Pixel offsets instead of left/top keeps every frame on the compositor.
+  const x = useTransform(track, (value) => (0.92 - 0.74 * value) * stageWidth);
+  const y = useTransform(track, (value) => (0.14 + 0.36 * value) * stageHeight);
+  const scale = useTransform(track, (value) => 0.55 + 0.42 * value);
+  const z = useTransform(track, (value) => Math.round(-120 + value * 220));
+  const rotateY = useTransform(track, (value) => -25 + value * 5);
+  const opacity = useTransform(u, [0, 0.1, 0.82, 0.92, 1], [0, 1, 1, 0, 0]);
+  const zIndex = useTransform(track, (value) => Math.round(value * 100));
+
   const pendulumRotate = usePendulum({
-    progress,
+    velocity,
     swayTime,
     index,
     enabled: !reducedMotion,
@@ -99,7 +112,8 @@ export function ProjectCard({
             className="overflow-hidden border border-[#D4CCB8] bg-[#f4efe3] p-1.5 shadow-[0_16px_32px_-20px_rgba(0,0,0,0.7)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1"
           >
             <ProjectMedia project={project} />
-          </div>          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+          </div>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <h3 className="truncate font-pixel text-sm tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent)]">
               {project.title}
             </h3>
@@ -118,85 +132,86 @@ export function ProjectCard({
 
   return (
     <motion.div
-      style={{ left, top, x: '-50%', zIndex, opacity }}
-      className="pointer-events-none absolute w-[250px] xl:w-[286px]"
+      style={{ x, y, zIndex, opacity }}
+      className="pointer-events-none absolute top-0 left-0 w-[230px] will-change-transform xl:w-[262px]"
     >
-      {/* Cards recede when the detail view opens */}
-      <motion.div
-        animate={{
-          y: detailOpen ? 40 : 0,
-          opacity: detailOpen ? 0 : 1,
-          scale: detailOpen ? 0.95 : 1,
-        }}
-        transition={{
-          duration: 0.35,
-          delay: detailOpen ? Math.min(distance, 6) * 0.04 : 0,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        style={{ transformStyle: 'preserve-3d' }}
-      >
-        {/* 3D placement along the receding wire */}
+      {/* Center the card on the wire anchor */}
+      <div className="-translate-x-1/2">
+        {/* Cards recede when the detail view opens */}
         <motion.div
-          style={{
-            rotateY,
-            scale,
-            z,
-            transformOrigin: '50% 0%',
-            transformStyle: 'preserve-3d',
+          animate={{
+            y: detailOpen ? 40 : 0,
+            opacity: detailOpen ? 0 : 1,
+            scale: detailOpen ? 0.95 : 1,
           }}
+          transition={{
+            duration: 0.35,
+            delay: detailOpen ? Math.min(distance, 6) * 0.04 : 0,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{ transformStyle: 'preserve-3d' }}
         >
-          {/* Drop-in entrance with a lightly damped spring */}
+          {/* 3D placement along the receding wire */}
           <motion.div
-            initial={{ y: -120, opacity: 0, rotateZ: index % 2 === 0 ? -6 : 6 }}
-            animate={{ y: 0, opacity: 1, rotateZ: 0 }}
-            transition={
-              reducedMotion
-                ? { duration: 0.3 }
-                : {
-                    type: 'spring',
-                    stiffness: 120,
-                    damping: 9,
-                    delay: entryDelay,
-                  }
-            }
-            style={{ transformOrigin: '50% 0%' }}
+            style={{
+              rotateY,
+              scale,
+              z,
+              transformOrigin: '50% 0%',
+              transformStyle: 'preserve-3d',
+              willChange: 'transform',
+            }}
           >
-            {/* Pendulum sway, pivot at the clothespin */}
+            {/* Drop-in entrance with a lightly damped spring */}
             <motion.div
-              style={{
-                rotateZ: pendulumRotate,
-                transformOrigin: '50% 0%',
-                transformStyle: 'preserve-3d',
+              initial={{ y: -120, opacity: 0, rotateZ: index % 2 === 0 ? -6 : 6 }}
+              animate={{ y: 0, opacity: 1, rotateZ: 0 }}
+              transition={{
+                type: 'spring',
+                stiffness: 120,
+                damping: 9,
+                delay: entryDelay,
               }}
+              style={{ transformOrigin: '50% 0%' }}
             >
-              <motion.button
-                type="button"
-                onClick={() => onSelect(project, null)}
-                onPointerEnter={() => hoverZ.set(40)}
-                onPointerMove={handlePointerMove}
-                onPointerLeave={handlePointerLeave}
-                style={{ rotateZ: hoverRotate, z: hoverZ }}
-                aria-label={`${project.title} — ${project.status}`}
-                className="kartu-gantung group pointer-events-auto relative block w-full cursor-grab p-2 text-left focus-visible:outline-none active:cursor-grabbing"
+              {/* Pendulum sway, pivot at the clothespin */}
+              <motion.div
+                style={{
+                  rotateZ: pendulumRotate,
+                  transformOrigin: '50% 0%',
+                  transformStyle: 'preserve-3d',
+                  willChange: 'transform',
+                }}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'jepitan absolute -top-[22px] left-1/2 z-30 -translate-x-1/2 rotate-[4deg] transition-all duration-200',
-                    pinsLeaving ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
-                  )}
-                />
-                <div
-                  ref={(element) => registerRef(project.slug, element)}
-                  className="relative overflow-hidden border border-[#D4CCB8]"
+                <motion.button
+                  type="button"
+                  onClick={() => onSelect(project, null)}
+                  onPointerEnter={() => hoverZ.set(40)}
+                  onPointerMove={handlePointerMove}
+                  onPointerLeave={handlePointerLeave}
+                  style={{ rotateZ: hoverRotate, z: hoverZ }}
+                  aria-label={`${project.title} — ${project.status}`}
+                  className="kartu-gantung group pointer-events-auto relative block w-full cursor-grab p-2 text-left focus-visible:outline-none active:cursor-grabbing"
                 >
-                  <ProjectMedia project={project} />
-                </div>
-              </motion.button>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'jepitan absolute -top-[22px] left-1/2 z-30 -translate-x-1/2 rotate-[4deg] transition-all duration-200',
+                      pinsLeaving ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
+                    )}
+                  />
+                  <div
+                    ref={(element) => registerRef(project.slug, element)}
+                    className="relative overflow-hidden border border-[#D4CCB8]"
+                  >
+                    <ProjectMedia project={project} />
+                  </div>
+                </motion.button>
+              </motion.div>
             </motion.div>
           </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

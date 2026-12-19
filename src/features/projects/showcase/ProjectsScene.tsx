@@ -10,6 +10,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useSpring,
+  useVelocity,
   type PanInfo,
 } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
@@ -25,6 +26,7 @@ import { getShowcaseProject, showcaseCount, showcaseProjects } from './data';
 import type { ShowcaseProject } from './types';
 
 const VIEW_STORAGE_KEY = 'vyee-projects-view';
+const SLOT_LIMIT = 7;
 
 interface DetailState {
   slug: string;
@@ -56,10 +58,28 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     damping: 20,
     mass: 0.6,
   });
+  // One shared velocity spring instead of one per card.
+  const progressVelocity = useVelocity(progress);
+  const smoothedVelocity = useSpring(progressVelocity, {
+    stiffness: 90,
+    damping: 18,
+  });
   const swayTime = useMotionValue(0);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeIndexRef = useRef(0);
+  // The ring renders at most SLOT_LIMIT cards; slots recycle projects when
+  // they wrap around at the back of the line, where they are invisible.
+  const slotCount = Math.min(showcaseCount, SLOT_LIMIT);
+  const [slotProjects, setSlotProjects] = useState<ShowcaseProject[]>(() =>
+    showcaseProjects.slice(0, slotCount)
+  );
+  const slotProjectsRef = useRef(slotProjects);
+  slotProjectsRef.current = slotProjects;
+  const lastU = useRef<number[]>([]);
+  const nextProject = useRef(slotCount);
+
+  const [activeSlot, setActiveSlot] = useState(0);
+  const activeSlotRef = useRef(0);
 
   const [mode, setMode] = useState<ProjectViewMode>('hanging');
   const [pinsLeaving, setPinsLeaving] = useState(false);
@@ -78,22 +98,70 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
   const dragDistanceRef = useRef(0);
 
   const detailProject = detail ? getShowcaseProject(detail.slug) : undefined;
-  const activeProject = showcaseProjects[activeIndex];
+  const activeProject = slotProjects[activeSlot] ?? showcaseProjects[0];
+  const activeProjectIndex = showcaseProjects.findIndex(
+    (project) => project.slug === activeProject.slug
+  );
 
-  // Shared clock for the idle sway.
+  // Shared clock for the idle sway, sampled at 20fps instead of every frame.
+  const lastSwayTick = useRef(-1);
   useAnimationFrame((time) => {
-    if (!shouldReduceMotion) {
+    if (shouldReduceMotion) return;
+    const tick = Math.floor(time / 50);
+    if (tick !== lastSwayTick.current) {
+      lastSwayTick.current = tick;
       swayTime.set(time / 1000);
     }
   });
 
-  // The card closest to the focus point is the active one.
+  // Pixel-based card placement needs the measured stage size.
+  useLayoutEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const measure = () =>
+      setStageSize({ width: node.clientWidth, height: node.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [mode]);
+
+  // The card closest to the focus point is active; slots recycle their
+  // project when they wrap around at the invisible back of the line.
   useMotionValueEvent(progress, 'change', (value) => {
-    const relative = normalizeUnit(value - FOCUS_U);
-    const index = Math.round(relative * showcaseCount) % showcaseCount;
-    if (index !== activeIndexRef.current) {
-      activeIndexRef.current = index;
-      setActiveIndex(index);
+    const uList = Array.from({ length: slotCount }, (_, slot) =>
+      normalizeUnit(value - slot / slotCount)
+    );
+
+    let bestSlot = 0;
+    let bestDiff = Infinity;
+    uList.forEach((u, slot) => {
+      const diff = Math.abs(u - FOCUS_U);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestSlot = slot;
+      }
+    });
+
+    if (bestSlot !== activeSlotRef.current) {
+      activeSlotRef.current = bestSlot;
+      setActiveSlot(bestSlot);
+    }
+
+    const next = [...slotProjectsRef.current];
+    let changed = false;
+    uList.forEach((u, slot) => {
+      const previous = lastU.current[slot];
+      if (previous !== undefined && u < previous - 0.5) {
+        next[slot] = showcaseProjects[nextProject.current % showcaseCount];
+        nextProject.current += 1;
+        changed = true;
+      }
+      lastU.current[slot] = u;
+    });
+
+    if (changed) {
+      setSlotProjects(next);
     }
   });
 
@@ -159,14 +227,14 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
       if (mode !== 'hanging') return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
         event.preventDefault();
-        rawProgress.set(rawProgress.get() + 1 / showcaseCount);
+        rawProgress.set(rawProgress.get() + 1 / slotCount);
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
         event.preventDefault();
-        rawProgress.set(rawProgress.get() - 1 / showcaseCount);
+        rawProgress.set(rawProgress.get() - 1 / slotCount);
       }
     },
-    [mode, rawProgress]
+    [mode, rawProgress, slotCount]
   );
 
   const switchMode = useCallback(
@@ -204,7 +272,10 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     if (mode !== 'grid' || !pendingRects.current) return;
     const rects = pendingRects.current;
     pendingRects.current = null;
-    const active = activeIndexRef.current;
+    const activeSlug = slotProjectsRef.current[activeSlotRef.current]?.slug;
+    const active = showcaseProjects.findIndex(
+      (project) => project.slug === activeSlug
+    );
 
     showcaseProjects.forEach((project, index) => {
       const element = cardRefs.current.get(project.slug);
@@ -313,7 +384,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
             <div className="bingkai-piksel h-full bg-[var(--bg-surface)] p-5 sm:p-6">
               <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 <span>
-                  {String(activeIndex + 1).padStart(2, '0')} / {showcaseCount}
+                  {String(activeProjectIndex + 1).padStart(2, '0')} / {showcaseCount}
                 </span>
                 <span className="text-[var(--accent)]">{activeProject.status}</span>
               </div>
@@ -333,7 +404,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
                   <h3 className="mt-2 font-pixel text-2xl leading-[1.1] tracking-tight text-[var(--ink-primary)]">
                     {activeProject.title}
                   </h3>
-                  <p className="mt-3 min-h-[96px] text-sm leading-relaxed text-[var(--ink-body)]">
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--ink-body)]">
                     {t(activeProject.description)}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -392,29 +463,34 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
             <Clothesline
               className={cn(
-                'transition-opacity duration-200',
+                'z-[50] transition-opacity duration-200',
                 pinsLeaving ? 'opacity-0' : 'opacity-100'
               )}
             />
 
-            {showcaseProjects.map((project, index) => (
-              <ProjectCard
-                key={`${project.slug}-hanging`}
-                project={project}
-                index={index}
-                count={showcaseCount}
-                progress={progress}
-                swayTime={swayTime}
-                activeIndex={activeIndex}
-                mode="hanging"
-                detailOpen={detail !== null}
-                reducedMotion={shouldReduceMotion}
-                registerRef={registerRef}
-                onSelect={openDetail}
-                entryDelay={index * 0.08}
-                pinsLeaving={pinsLeaving}
-              />
-            ))}
+            {stageSize.width > 0
+              ? slotProjects.map((project, slot) => (
+                  <ProjectCard
+                    key={`slot-${slot}`}
+                    project={project}
+                    index={slot}
+                    count={slotCount}
+                    progress={progress}
+                    velocity={smoothedVelocity}
+                    swayTime={swayTime}
+                    stageWidth={stageSize.width}
+                    stageHeight={stageSize.height}
+                    activeIndex={activeSlot}
+                    mode="hanging"
+                    detailOpen={detail !== null}
+                    reducedMotion={shouldReduceMotion}
+                    registerRef={registerRef}
+                    onSelect={openDetail}
+                    entryDelay={slot * 0.08}
+                    pinsLeaving={pinsLeaving}
+                  />
+                ))
+              : null}
           </motion.div>
         </div>
       ) : (
@@ -435,8 +511,11 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
                 index={0}
                 count={showcaseCount}
                 progress={progress}
+                velocity={smoothedVelocity}
                 swayTime={swayTime}
-                activeIndex={activeIndex}
+                stageWidth={stageSize.width}
+                stageHeight={stageSize.height}
+                activeIndex={activeSlot}
                 mode="grid"
                 detailOpen={detail !== null}
                 reducedMotion={shouldReduceMotion}

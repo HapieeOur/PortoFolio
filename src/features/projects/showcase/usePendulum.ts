@@ -1,16 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  useSpring,
-  useTransform,
-  useVelocity,
-  type MotionValue,
-} from 'motion/react';
+import { useTransform, type MotionValue } from 'motion/react';
 
 interface PendulumOptions {
-  /** Ring progress in [0, 1] driven by drag, wheel or keyboard. */
-  progress: MotionValue<number>;
+  /** Smoothed velocity of the shared line progress. */
+  velocity: MotionValue<number>;
   /** Monotonic seconds clock, shared by every card. */
   swayTime: MotionValue<number>;
   /** Slot index, used to give each card its own mass, phase and period. */
@@ -31,12 +26,12 @@ const DRAG_GAIN = 16;
 /**
  * Pendulum angle for one hanging card.
  *
- * Input velocity is smoothed with a spring (heavier cards lag more), scaled
- * into a clamped drag angle, and summed with a slow idle sway. Everything is
- * transform-only, so it stays on the compositor.
+ * Input velocity is shared and already spring-smoothed by the scene, so this
+ * hook only does two cheap transforms: a clamped drag angle (heavier cards
+ * swing less) plus a slow idle sway.
  */
 export function usePendulum({
-  progress,
+  velocity,
   swayTime,
   index,
   enabled,
@@ -51,14 +46,7 @@ export function usePendulum({
     setReady(true);
   }, []);
 
-  const velocity = useVelocity(progress);
-  const smoothVelocity = useSpring(velocity, {
-    stiffness: 90 / mass,
-    damping: 18,
-    mass,
-  });
-
-  const dragAngle = useTransform(smoothVelocity, (value) =>
+  const dragAngle = useTransform(velocity, (value) =>
     clamp((value * DRAG_GAIN) / mass, -10, 10)
   );
 
