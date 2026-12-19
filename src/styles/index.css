@@ -378,3 +378,22 @@ body [data-kursor="grab"]:active * {
     0 0 0 1px rgba(180, 126, 44, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
+
+/* Slim editorial scrollbar used by the project detail panel */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}

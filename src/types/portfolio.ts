@@ -44,6 +44,8 @@ export interface ProjectItem {
     label: LocalizedText;
     value: string;
   }[];
+  /** Optional screenshot paths (public URLs). Falls back to the schematic visual. */
+  images?: string[];
   links?: {
     repo?: string;
     demo?: string;

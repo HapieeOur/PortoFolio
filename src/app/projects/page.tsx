@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AllProjectsPage } from '@/features/projects/AllProjectsPage';
+import { ProjectsScene } from '@/features/projects/showcase/ProjectsScene';
 
 export const metadata: Metadata = {
   title: 'Projects',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  return <AllProjectsPage />;
+  return <ProjectsScene />;
 }
