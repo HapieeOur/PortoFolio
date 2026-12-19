@@ -116,7 +116,7 @@ export function ContactPage() {
                 <span aria-hidden="true" className="text-[var(--ink-subtle)]">
                   ·
                 </span>
-                <span>{wibClock}</span>
+                <span className="tabular-nums">{wibClock ?? 'WIB · GMT+7'}</span>
               </div>
             </div>
           </aside>

@@ -12,9 +12,10 @@ function formatWibClock(date: Date): string {
   return `${WIB_TIME_FORMATTER.format(date)} WIB, GMT+7`;
 }
 
-export function useWibClock(): string {
-  // Stable placeholder so server HTML and the first client render match.
-  const [clock, setClock] = useState<string>('--:--:-- WIB, GMT+7');
+export function useWibClock(): string | null {
+  // Null until mounted: callers reserve width instead of showing a fake time,
+  // so server HTML and hydration match and nothing jumps.
+  const [clock, setClock] = useState<string | null>(null);
 
   useEffect(() => {
     const updateClock = () => {

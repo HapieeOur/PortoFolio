@@ -42,6 +42,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('en');
 
   useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    if (fromUrl === 'en' || fromUrl === 'id') {
+      setLanguageState(fromUrl);
+      return;
+    }
     const stored = getStoredLanguage();
     if (stored) {
       setLanguageState(stored);

@@ -5,6 +5,7 @@ import {
   getShowcaseProject,
   showcaseProjects,
 } from '@/features/projects/showcase/data';
+import { pageMetadata } from '@/shared/lib/seo';
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -20,10 +21,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = getShowcaseProject(slug);
   if (!project) return { title: 'Project not found' };
-  return {
+  return pageMetadata({
     title: project.title,
     description: project.description.en,
-  };
+    path: `/projects/${project.slug}`,
+  });
 }
 
 export default async function ProjectDetailPage({

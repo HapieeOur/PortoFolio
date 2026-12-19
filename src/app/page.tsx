@@ -1,24 +1,25 @@
-import { ContactFooterSection } from '@/features/contact/ContactFooterSection';
-import { ExperienceSection } from '@/features/experience/ExperienceSection';
+import type { Metadata } from 'next';
+import { SiteFooter } from '@/features/contact/SiteFooter';
 import { HeroSection } from '@/features/hero/HeroSection';
 import { ProjectsSection } from '@/features/projects/ProjectsSection';
 import { SkillsMarqueeSection } from '@/features/skills/SkillsMarqueeSection';
-import { DashedDivider } from '@/shared/components/ui';
+import { JsonLd } from '@/shared/components/JsonLd';
+import { pageMetadata, personJsonLd } from '@/shared/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
+  description:
+    'Portfolio of Achmad Miftakhul Hafi (Vyee): Laravel backends, Flutter apps, and network automation tools built for schools, shops, and field technicians in East Java, Indonesia.',
+  path: '/',
+});
 
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={personJsonLd} />
       <HeroSection />
       <SkillsMarqueeSection />
       <ProjectsSection />
-      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-        <DashedDivider />
-      </div>
-      <ExperienceSection />
-      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-        <DashedDivider />
-      </div>
-      <ContactFooterSection />
+      <SiteFooter />
     </>
   );
 }

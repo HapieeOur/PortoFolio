@@ -4,6 +4,7 @@ import Script from 'next/script';
 import '@/styles/index.css';
 import { TargetingCursor } from '@/shared/motion';
 import { FloatingPillNavbar } from '@/features/navbar/FloatingPillNavbar';
+import { SITE_NAME, SITE_URL } from '@/shared/lib/seo';
 import { Providers } from './providers';
 
 const SITE_TITLE =
@@ -12,18 +13,21 @@ const SITE_DESCRIPTION =
   'Portfolio of Achmad Miftakhul Hafi (Vyee) — Backend, Mobile & Machine Learning Developer building structured Laravel backends, cross-platform Flutter apps, and applied ML workflows.';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: '%s · Vyee',
+    template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   authors: [{ name: 'Achmad Miftakhul Hafi' }],
+  applicationName: SITE_NAME,
   openGraph: {
     type: 'website',
+    siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: 'en_US',
-    alternateLocale: 'id_ID',
+    alternateLocale: ['id_ID'],
   },
   twitter: {
     card: 'summary_large_image',

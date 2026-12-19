@@ -6,26 +6,28 @@ import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
 import { SharpButton } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/utils';
-import { BlurTextReveal, EDITORIAL_EASE } from '@/shared/motion';
+import { EDITORIAL_EASE } from '@/shared/motion';
 import { HeroIdentityCard } from './HeroIdentityCard';
 
 export function HeroSection() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 500], [0, -70]);
 
-  const eyebrowLabel =
-    language === 'en'
-      ? 'BACKEND × MOBILE × MACHINE LEARNING'
-      : 'BACKEND × MOBILE × MACHINE LEARNING';
+  const isEn = language === 'en';
 
-  const viewProjectsLabel =
-    language === 'en' ? 'VIEW PROJECTS' : 'LIHAT PROYEK';
-  const getInTouchLabel =
-    language === 'en' ? 'GET IN TOUCH' : 'HUBUNGI SAYA';
-  const scrollLabel =
-    language === 'en' ? 'SCROLL TO EXPLORE' : 'GULIR KE BAWAH';
+  const headline = isEn
+    ? 'I build Laravel backends, Flutter apps, and network tools for schools, shops, and field technicians.'
+    : 'Saya bikin backend Laravel, aplikasi Flutter, dan alat jaringan untuk sekolah, toko, dan teknisi lapangan.';
+
+  const subline = isEn
+    ? 'Based in East Java, Indonesia. Open for freelance and junior backend work.'
+    : 'Berbasis di Jawa Timur, Indonesia. Terbuka untuk freelance dan posisi backend junior.';
+
+  const viewProjectsLabel = isEn ? 'View projects' : 'Lihat proyek';
+  const contactLabel = isEn ? 'Contact' : 'Hubungi';
+  const scrollLabel = isEn ? 'SCROLL TO EXPLORE' : 'GULIR KE BAWAH';
 
   return (
     <section
@@ -67,18 +69,20 @@ export function HeroSection() {
                 aria-hidden="true"
                 className="inline-block h-2 w-2 shrink-0 bg-[var(--accent)]"
               />
-              <span>{eyebrowLabel}</span>
+              <span>
+                {portfolioData.identity.fullName} · {portfolioData.identity.handle}
+              </span>
             </div>
 
-            <BlurTextReveal
-              as="h1"
-              mode="char"
-              text={portfolioData.identity.fullName}
-              className="font-hero text-[length:var(--text-hero)] leading-[0.92] tracking-[0.01em] text-[var(--ink-primary)]"
-            />
+            <h1
+              id="hero-heading"
+              className="max-w-[24ch] font-hero text-[clamp(2.75rem,5.2vw,5rem)] leading-[0.98] tracking-[0.01em] text-[var(--ink-primary)]"
+            >
+              {headline}
+            </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--ink-body)] sm:text-lg">
-              {t(portfolioData.identity.tagline)}
+              {subline}
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3.5">
@@ -88,13 +92,13 @@ export function HeroSection() {
               </SharpButton>
 
               <SharpButton href="/contact" variant="outline" size="md">
-                <span>{getInTouchLabel}</span>
+                <span>{contactLabel}</span>
               </SharpButton>
             </div>
           </motion.div>
 
           <motion.aside
-            aria-label={language === 'en' ? 'Developer specification panel' : 'Panel spesifikasi pengembang'}
+            aria-label={isEn ? 'Availability card' : 'Kartu ketersediaan'}
             initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: EDITORIAL_EASE }}

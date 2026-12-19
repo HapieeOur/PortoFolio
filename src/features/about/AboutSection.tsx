@@ -16,7 +16,7 @@ export function AboutSection() {
   const primaryInternship = portfolioData.experienceTimeline[0];
   const roleLabel = language === 'en' ? 'PRIMARY ROLE' : 'PERAN UTAMA';
   const internshipLabel =
-    language === 'en' ? 'CURRENT INTERNSHIP' : 'MAGANG SAAT INI';
+    language === 'en' ? 'INTERNSHIP' : 'MAGANG';
   const metaLine =
     language === 'en'
       ? 'EAST JAVA, INDONESIA · OPEN FOR FREELANCE · EN / ID'

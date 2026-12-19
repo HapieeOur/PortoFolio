@@ -1,22 +1,20 @@
 import type { Metadata } from 'next';
-import { ContactFooterSection } from '@/features/contact/ContactFooterSection';
+import { SiteFooter } from '@/features/contact/SiteFooter';
 import { ExperienceSection } from '@/features/experience/ExperienceSection';
-import { DashedDivider } from '@/shared/components/ui';
+import { pageMetadata } from '@/shared/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Experience',
   description:
-    'Work experience, internships, and milestones of Achmad Miftakhul Hafi (Vyee).',
-};
+    'Internship and independent work of Achmad Miftakhul Hafi (Vyee): backend development at Hummatech, ML experiments, and PromptForge.',
+  path: '/experience',
+});
 
 export default function ExperiencePage() {
   return (
     <>
       <ExperienceSection />
-      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-        <DashedDivider />
-      </div>
-      <ContactFooterSection />
+      <SiteFooter />
     </>
   );
 }

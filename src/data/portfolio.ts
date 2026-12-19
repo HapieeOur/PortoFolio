@@ -1199,7 +1199,7 @@ export const portfolioData: PortfolioData = {
       focusHeading: { en: 'Core Engineering Focus', id: 'Fokus Rekayasa Utama' },
     },
     projects: {
-      sectionIndex: '01',
+      sectionIndex: '02',
       eyebrow: { en: 'Selected Work', id: 'Karya Pilihan' },
       heading: { en: 'Featured Systems & Applications', id: 'Sistem & Aplikasi Unggulan' },
       subheading: {
@@ -1228,7 +1228,7 @@ export const portfolioData: PortfolioData = {
       },
     },
     about: {
-      sectionIndex: '02',
+      sectionIndex: '01',
       eyebrow: { en: 'Profile', id: 'Profil' },
       heading: { en: 'About', id: 'Tentang' },
       portraitAlt: {

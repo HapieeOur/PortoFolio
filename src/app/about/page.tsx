@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
 import { AboutSection } from '@/features/about/AboutSection';
-import { ContactFooterSection } from '@/features/contact/ContactFooterSection';
-import { DashedDivider } from '@/shared/components/ui';
+import { SiteFooter } from '@/features/contact/SiteFooter';
+import { JsonLd } from '@/shared/components/JsonLd';
+import { pageMetadata, personJsonLd } from '@/shared/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'About',
   description:
-    'About Achmad Miftakhul Hafi (Vyee), Software Engineering student and Backend Developer Intern at Hummatech.',
-};
+    'About Achmad Miftakhul Hafi (Vyee): software engineering student, backend developer, and Flutter mobile builder from East Java, Indonesia.',
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={personJsonLd} />
       <AboutSection />
-      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
-        <DashedDivider />
-      </div>
-      <ContactFooterSection />
+      <SiteFooter />
     </>
   );
 }

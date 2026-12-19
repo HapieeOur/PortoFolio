@@ -3,15 +3,12 @@
 import { MapPin } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
-import { PixelTag } from '@/shared/components/ui';
 import { useWibClock } from '@/shared/hooks';
-
-const STACK = ['Laravel 13', 'Flutter', 'Python 3', 'PostgreSQL'];
 
 export function HeroIdentityCard() {
   const { t } = useLanguage();
   const wibClock = useWibClock();
-  const [time, zone] = wibClock.split(' WIB');
+  const [time, zone] = wibClock ? wibClock.split(' WIB') : ['', ''];
 
   return (
     <div className="bingkai-piksel bg-[var(--bg-surface)] p-5 sm:p-6">
@@ -48,18 +45,12 @@ export function HeroIdentityCard() {
       </div>
 
       <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
-        <div className="font-hero text-5xl leading-none tracking-wide text-[var(--ink-primary)]">
-          {time}
+        <div className="font-hero text-5xl leading-none tracking-wide text-[var(--ink-primary)] tabular-nums">
+          {time || '\u00A0'}
         </div>
         <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-          {zone ? `WIB${zone}` : 'WIB'}
+          {zone ? `WIB${zone}` : 'WIB · GMT+7'}
         </div>
-      </div>
-
-      <div className="mt-5 flex flex-wrap gap-1.5">
-        {STACK.map((item) => (
-          <PixelTag key={item}>{item}</PixelTag>
-        ))}
       </div>
     </div>
   );
