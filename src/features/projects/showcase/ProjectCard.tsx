@@ -199,7 +199,7 @@ export function ProjectCard({
                   onPointerMove={handlePointerMove}
                   onPointerLeave={handlePointerLeave}
                   style={{ rotateZ: hoverRotate, z: hoverZ }}
-                  aria-label={`${project.title} — ${project.status}`}
+                  aria-label={project.title}
                   className="kartu-gantung group pointer-events-auto relative block w-full cursor-grab p-2 text-left focus-visible:outline-none active:cursor-grabbing"
                 >
                   <span

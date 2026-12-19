@@ -51,16 +51,17 @@ export function SiteFooter() {
             </Link>
           ) : null}
 
-          <a
-            href={githubHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          </a>
-
+          {!isContact ? (
+            <a
+              href={githubHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          ) : null}
           <button
             type="button"
             onClick={scrollToTop}

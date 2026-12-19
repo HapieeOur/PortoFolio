@@ -1,6 +1,12 @@
 import { portfolioData } from '@/data/portfolio';
 import type { ShowcaseProject } from './types';
 
+// Tags beyond the stored categories, used by the grid filter.
+const EXTRA_TAGS: Record<string, string[]> = {
+  fiber: ['automation'],
+  promptforge: ['ml'],
+};
+
 export const showcaseProjects: ShowcaseProject[] = portfolioData.projects.map(
   (project, index) => ({
     slug: project.id,
@@ -10,6 +16,14 @@ export const showcaseProjects: ShowcaseProject[] = portfolioData.projects.map(
     statusLabel: project.status,
     role: project.role,
     description: project.summary,
+    problem: project.problem,
+    built: project.architecture,
+    tags: [
+      ...project.categories.filter(
+        (category) => category === 'backend' || category === 'mobile'
+      ),
+      ...(EXTRA_TAGS[project.id] ?? []),
+    ],
     results: project.metrics.map((metric) => ({
       value: metric.value,
       label: metric.label,

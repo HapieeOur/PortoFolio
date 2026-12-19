@@ -16,29 +16,31 @@ export const portfolioData: PortfolioData = {
       id: 'Tersedia untuk Freelance',
     },
     tagline: {
-      en: 'Building structured Laravel backends, cross-platform Flutter apps, and applied Machine Learning workflows designed for clarity and long-term maintainability.',
-      id: 'Membangun backend Laravel yang terstruktur, aplikasi mobile Flutter lintas platform, dan alur kerja Machine Learning terapan yang rapi serta mudah dirawat.',
+      en: 'Laravel backends, Flutter apps, and applied Machine Learning workflows.',
+      id: 'Backend Laravel, aplikasi Flutter, dan alur Machine Learning terapan.',
     },
     bio: {
-      en: 'Software Engineering student and Backend Developer Intern focused on layered SOLID architectures, transactional data integrity, cross-platform mobile apps, and practical automation.',
-      id: 'Siswa Rekayasa Perangkat Lunak dan Backend Developer Intern yang berfokus pada arsitektur SOLID berlapis, integritas data transaksional, aplikasi mobile lintas platform, dan otomasi praktis.',
+      en: 'Software Engineering student and Backend Developer Intern focused on layered backend architectures, transactional data integrity, cross-platform mobile apps, and practical automation.',
+      id: 'Siswa Rekayasa Perangkat Lunak dan Backend Developer Intern yang berfokus pada arsitektur backend berlapis, integritas data transaksional, aplikasi mobile lintas platform, dan otomasi praktis.',
     },
   },
   portraitPath: '/avatar.jpg',
   aboutParagraphs: {
     en: [
-      'I am Achmad Miftakhul Hafi (Vyee), a Software Engineering student at SMKN 1 Sukorejo and Backend Developer Intern at PT. Humma Teknologi Indonesia (Hummatech). My daily engineering work centers on designing layered SOLID Laravel backends, transactional MySQL and PostgreSQL schemas, and cross-platform Flutter clients.',
-      'Beyond web and mobile delivery, I build read-only Python network automation tools for field technicians, design structured AI prompt workflows, and run classical Machine Learning experiments in Python and Scikit-learn with a focus on clean, maintainable systems.',
+      'I study Software Engineering at SMKN 1 Sukorejo in Pasuruan, East Java.',
+      'Right now I build Laravel backends and Flutter apps. I interned as a backend developer at Hummatech in Malang, working on production systems like WiraPOS and HuniYuk.',
+      'Outside class I make small tools: PromptForge for writing AI prompts, Python ML experiments in notebooks, and a Telegram bot that reads fiber optic signal levels over SSH.',
     ],
     id: [
-      'Saya Achmad Miftakhul Hafi (Vyee), siswa Rekayasa Perangkat Lunak di SMKN 1 Sukorejo dan Backend Developer Intern di PT. Humma Teknologi Indonesia (Hummatech). Pekerjaan harian saya berfokus pada perancangan backend Laravel SOLID berlapis, skema transaksional MySQL dan PostgreSQL, serta klien mobile Flutter lintas platform.',
-      'Di luar pengembangan web dan mobile, saya membangun utilitas otomasi jaringan Python read-only untuk teknisi lapangan, merancang alur kerja prompt AI terstruktur, dan menjalankan eksperimen Machine Learning klasik menggunakan Python dan Scikit-learn.',
+      'Saya belajar Rekayasa Perangkat Lunak di SMKN 1 Sukorejo, Pasuruan, Jawa Timur.',
+      'Sekarang saya mengerjakan backend Laravel dan aplikasi Flutter. Saya magang sebagai backend developer di Hummatech, Malang, di sistem produksi seperti WiraPOS dan HuniYuk.',
+      'Di luar kelas saya bikin alat kecil: PromptForge untuk menulis prompt AI, eksperimen ML Python di notebook, dan bot Telegram yang membaca level sinyal fiber optik lewat SSH.',
     ],
   },
   marqueeDomains: {
     en: [
       'Backend Architecture',
-      'SOLID Laravel Services',
+      'Layered Laravel Services',
       'Cross-Platform Mobile',
       'Transactional Integrity',
       'Applied Machine Learning',
@@ -48,7 +50,7 @@ export const portfolioData: PortfolioData = {
     ],
     id: [
       'Arsitektur Backend',
-      'Layanan Laravel SOLID',
+      'Layanan Laravel',
       'Mobile Lintas Platform',
       'Integritas Transaksional',
       'Machine Learning Terapan',
@@ -84,8 +86,8 @@ export const portfolioData: PortfolioData = {
           id: 'Arsitektur Backend Berlapis',
         },
         description: {
-          en: 'SOLID Laravel services separating Controllers, FormRequests, Services, and Repositories with Sanctum & Spatie RBAC.',
-          id: 'Layanan Laravel SOLID yang memisahkan Controller, FormRequest, Service, dan Repository dengan Sanctum & Spatie RBAC.',
+          en: 'Layered Laravel services separating Controllers, FormRequests, Services, and Repositories with Sanctum & Spatie RBAC.',
+          id: 'Layanan Laravel yang memisahkan Controller, FormRequest, Service, dan Repository dengan Sanctum & Spatie RBAC.',
         },
         stack: ['Laravel 13', 'PHP 8.3', 'Sanctum', 'Spatie RBAC'],
       },
@@ -177,8 +179,8 @@ export const portfolioData: PortfolioData = {
         id: 'Arsitektur Backend',
       },
       summary: {
-        en: 'Layered SOLID Laravel services, Sanctum & RBAC authorization, webhook verification, and relational schema design.',
-        id: 'Layanan Laravel SOLID berlapis, otorisasi Sanctum & RBAC, verifikasi webhook, dan perancangan skema relasional.',
+        en: 'Layered Laravel services, Sanctum & RBAC authorization, webhook verification, and relational schema design.',
+        id: 'Layanan Laravel berlapis, otorisasi Sanctum & RBAC, verifikasi webhook, dan perancangan skema relasional.',
       },
       stack: ['Laravel', 'PHP 8.3', 'MySQL', 'REST API'],
     },
@@ -201,7 +203,7 @@ export const portfolioData: PortfolioData = {
         id: 'ML Terapan & Otomasi',
       },
       summary: {
-        en: 'Classical Machine Learning experimentation in Python, network SSH automation bots, and structured AI prompt tooling.',
+        en: 'Classical Machine Learning experimentation in Python, network SSH automation bots, and AI prompt tooling.',
         id: 'Eksperimen Machine Learning klasik dengan Python, bot otomasi SSH jaringan, dan perangkat alur kerja AI terstruktur.',
       },
       stack: ['Python', 'Scikit-learn', 'AI Tooling'],
@@ -225,16 +227,16 @@ export const portfolioData: PortfolioData = {
         id: 'Proyek Tim Produksi',
       },
       summary: {
-        en: 'Boarding-house discovery and management platform for Tenants, Owners, and Admins with layered SOLID Laravel backend, Midtrans billing, and Flutter mobile app.',
-        id: 'Platform pencarian dan pengelolaan indekos untuk Penyewa, Pemilik, dan Admin dengan backend Laravel SOLID berlapis, tagihan Midtrans, dan aplikasi Flutter.',
+        en: 'Boarding-house discovery and management platform for Tenants, Owners, and Admins with layered Laravel backend, Midtrans billing, and Flutter mobile app.',
+        id: 'Platform pencarian dan pengelolaan indekos untuk Penyewa, Pemilik, dan Admin dengan backend Laravel berlapis, tagihan Midtrans, dan aplikasi Flutter.',
       },
       problem: {
-        en: 'Boarding-house owners and tenants lacked a unified system for room availability, verified digital payments, recurring billing reminders, and structured damage reporting.',
+        en: 'Boarding-house owners and tenants lacked a unified system for room availability, verified digital payments, recurring billing reminders, and damage reporting.',
         id: 'Pemilik dan penyewa indekos belum memiliki sistem terpadu untuk ketersediaan kamar, pembayaran digital terverifikasi, pengingat tagihan berkala, dan pelaporan kerusakan terstruktur.',
       },
       architecture: {
-        en: 'Engineered a layered SOLID Laravel 13 backend separating Controllers, FormRequests, Services, and Repositories, secured with Sanctum tokens, Spatie RBAC, Google OAuth + OTP, and verified Midtrans VA/QRIS webhooks.',
-        id: 'Merancang backend Laravel 13 berarsitektur SOLID berlapis yang memisahkan Controller, FormRequest, Service, dan Repository, diamankan dengan Sanctum, Spatie RBAC, Google OAuth + OTP, serta webhook Midtrans VA/QRIS.',
+        en: 'Engineered a layered Laravel 13 backend separating Controllers, FormRequests, Services, and Repositories, secured with Sanctum tokens, Spatie RBAC, Google OAuth + OTP, and verified Midtrans VA/QRIS webhooks.',
+        id: 'Merancang backend Laravel 13 berlapis yang memisahkan Controller, FormRequest, Service, dan Repository, diamankan dengan Sanctum, Spatie RBAC, Google OAuth + OTP, serta webhook Midtrans VA/QRIS.',
       },
       highlights: {
         en: [
@@ -272,7 +274,7 @@ export const portfolioData: PortfolioData = {
         },
         {
           label: { en: 'Architecture', id: 'Arsitektur' },
-          value: 'SOLID Layered',
+          value: 'Layered',
         },
       ],
     },
@@ -366,7 +368,7 @@ export const portfolioData: PortfolioData = {
       highlights: {
         en: [
           'Read-only Netmiko SSH execution ensuring zero risk of unintended OLT configuration changes',
-          'Deterministic regex parser converting raw CLI tables into structured dBm health states',
+          'Deterministic regex parser converting raw CLI tables into dBm health states',
           'Threshold classification (NORMAL to OFFLINE) delivered in seconds inside Telegram',
         ],
         id: [
@@ -417,14 +419,14 @@ export const portfolioData: PortfolioData = {
         id: 'Buku tamu manual memperlambat proses check-in lobi dan tidak memberikan visibilitas real-time bagi tim keamanan dan administrasi internal.',
       },
       architecture: {
-        en: 'Built a Laravel 13 REST API with rate limiting, structured JSON resource transformers for the Flutter receptionist app, and a Tailwind CSS web admin console.',
+        en: 'Built a Laravel 13 REST API with rate limiting, typed JSON resource transformers for the Flutter receptionist app, and a Tailwind CSS web admin console.',
         id: 'Membangun REST API Laravel 13 dengan rate limiting, transformer JSON terstruktur untuk aplikasi resepsionis Flutter, dan konsol admin web Tailwind CSS.',
       },
       highlights: {
         en: [
           'Rate-limited Flutter REST API endpoints for fast visitor check-in and check-out',
           'Centralized web dashboard for real-time visitor logs and host notifications',
-          'Clean separation between mobile API routes and administrative web workflows',
+          'Clear separation between mobile API routes and administrative web workflows',
         ],
         id: [
           'Endpoint REST API Flutter dengan rate limiting untuk check-in dan check-out tamu yang cepat',
@@ -537,7 +539,7 @@ export const portfolioData: PortfolioData = {
       },
       highlights: {
         en: [
-          '6-step guided builder compiling 10-section structured prompts across 12 engineering & content task types',
+          '6-step guided builder compiling 10-section prompts across 12 engineering & content task types',
           'Rule-based prompt linter scoring specificity, constraints, and schema completeness in real time',
           'Classical ML evaluation suite in Python & Scikit-learn covering supervised and clustering baselines',
         ],
@@ -922,22 +924,20 @@ export const portfolioData: PortfolioData = {
       location: 'Malang',
       period: 'Jul 2026 – Dec 2026',
       summary: {
-        en: 'Cleared the live-coding backend roadmap and contributed directly to production Laravel systems and team architecture.',
-        id: 'Lolos roadmap live-coding backend dan berkontribusi langsung pada sistem produksi Laravel serta arsitektur tim.',
+        en: 'Contributed to production Laravel systems during a backend internship at Hummatech.',
+        id: 'Berkontribusi pada sistem Laravel produksi selama magang backend di Hummatech.',
       },
       highlights: {
         en: [
-          'Passed the live-coding backend evaluation roadmap covering Laravel fundamentals, Eloquent, and API design',
           'Built statistics endpoints, OAuth validation, and Tripay payment callback integrations on WiraPOS',
-          'Architected core SOLID backend modules for HuniYuk (HT-PROJ-001) with Sanctum, Spatie RBAC, and Midtrans',
+          'Built core backend modules for HuniYuk with Sanctum, Spatie RBAC, and Midtrans',
         ],
         id: [
-          'Lulus evaluasi live-coding backend mencakup fundamental Laravel, Eloquent, dan perancangan API',
           'Membangun endpoint statistik, validasi OAuth, dan integrasi callback pembayaran Tripay pada WiraPOS',
-          'Merancang modul backend inti berarsitektur SOLID untuk HuniYuk (HT-PROJ-001) dengan Sanctum, Spatie RBAC, dan Midtrans',
+          'Membangun modul backend inti untuk HuniYuk dengan Sanctum, Spatie RBAC, dan Midtrans',
         ],
       },
-      tags: ['Laravel', 'PHP 8.3', 'MySQL', 'Tripay', 'Midtrans', 'SOLID'],
+      tags: ['Laravel', 'PHP 8.3', 'MySQL', 'Tripay', 'Midtrans'],
     },
     {
       id: 'ml-ai-labs',
@@ -953,17 +953,17 @@ export const portfolioData: PortfolioData = {
       location: 'East Java',
       period: '2025 – 2026',
       summary: {
-        en: 'Hands-on model experimentation in Python & Jupyter Notebooks alongside structured AI developer tooling.',
-        id: 'Eksperimen model secara langsung menggunakan Python & Jupyter Notebook serta pengembangan perangkat alur AI terstruktur.',
+        en: 'Ran supervised and unsupervised scikit-learn experiments in Jupyter notebooks and built PromptForge for AI prompt workflows.',
+        id: 'Menjalankan eksperimen scikit-learn supervised dan unsupervised di Jupyter notebook serta membangun PromptForge untuk alur prompt AI.',
       },
       highlights: {
         en: [
-          'Implemented and evaluated supervised & unsupervised models: Regression, KNN, SVM, Decision Tree, Random Forest, Naive Bayes, and K-Means',
-          'Designed PromptForge to standardize LLM engineering workflows with deterministic linting and version control',
+          'Trained and compared 7 scikit-learn models in notebooks: regression, KNN, SVM, decision tree, random forest, naive Bayes, and K-Means',
+          'Built PromptForge, a 6-step prompt builder that generates 10 prompt sections and lints the result',
         ],
         id: [
-          'Mengimplementasikan dan mengevaluasi model supervised & unsupervised: Regression, KNN, SVM, Decision Tree, Random Forest, Naive Bayes, dan K-Means',
-          'Merancang PromptForge untuk menstandarkan alur kerja rekayasa prompt LLM dengan linting deterministik dan kontrol versi',
+          'Melatih dan membandingkan 7 model scikit-learn di notebook: regression, KNN, SVM, decision tree, random forest, naive Bayes, dan K-Means',
+          'Membangun PromptForge, pembuat prompt 6 langkah yang menghasilkan 10 bagian prompt dan memeriksa hasilnya',
         ],
       },
       tags: ['Python', 'Scikit-learn', 'Jupyter', 'SVM / RF / K-Means', 'PromptForge'],
@@ -987,12 +987,12 @@ export const portfolioData: PortfolioData = {
       },
       highlights: {
         en: [
-          'Built structured web and mobile applications using Laravel, Flutter, MySQL, and PostgreSQL',
-          'Applied SOLID design principles, REST API contracts, and Git-based team collaboration',
+          'Built web and mobile applications using Laravel, Flutter, MySQL, and PostgreSQL',
+          'Applied REST API contracts and Git-based team collaboration',
         ],
         id: [
           'Membangun aplikasi web dan mobile terstruktur menggunakan Laravel, Flutter, MySQL, dan PostgreSQL',
-          'Menerapkan prinsip desain SOLID, kontrak REST API, dan kolaborasi tim berbasis Git',
+          'Menerapkan kontrak REST API dan kolaborasi tim berbasis Git',
         ],
       },
       tags: ['Software Engineering', 'Class XII', 'Laravel', 'Flutter', 'Databases'],
@@ -1013,22 +1013,20 @@ export const portfolioData: PortfolioData = {
         id: 'Magang Industri',
       },
       summary: {
-        en: 'Cleared the live-coding backend roadmap and contributed directly to production Laravel systems and team architecture.',
-        id: 'Lolos roadmap live-coding backend dan berkontribusi langsung pada sistem produksi Laravel serta arsitektur tim.',
+        en: 'Contributed to production Laravel systems during a backend internship at Hummatech.',
+        id: 'Berkontribusi pada sistem Laravel produksi selama magang backend di Hummatech.',
       },
       highlights: {
         en: [
-          'Passed the live-coding backend evaluation roadmap covering Laravel fundamentals, Eloquent, and API design',
           'Built statistics endpoints, OAuth validation, and Tripay payment callback integrations on WiraPOS',
-          'Architected core SOLID backend modules for HuniYuk (HT-PROJ-001) with Sanctum, Spatie RBAC, and Midtrans',
+          'Built core backend modules for HuniYuk with Sanctum, Spatie RBAC, and Midtrans',
         ],
         id: [
-          'Lulus evaluasi live-coding backend mencakup fundamental Laravel, Eloquent, dan perancangan API',
           'Membangun endpoint statistik, validasi OAuth, dan integrasi callback pembayaran Tripay pada WiraPOS',
-          'Merancang modul backend inti berarsitektur SOLID untuk HuniYuk (HT-PROJ-001) dengan Sanctum, Spatie RBAC, dan Midtrans',
+          'Membangun modul backend inti untuk HuniYuk dengan Sanctum, Spatie RBAC, dan Midtrans',
         ],
       },
-      tags: ['Laravel', 'PHP 8.3', 'MySQL', 'Tripay', 'Midtrans', 'SOLID'],
+      tags: ['Laravel', 'PHP 8.3', 'MySQL', 'Tripay', 'Midtrans'],
     },
     {
       id: 'ml-ai-labs',
@@ -1044,17 +1042,17 @@ export const portfolioData: PortfolioData = {
         id: 'Riset Terapan',
       },
       summary: {
-        en: 'Hands-on model experimentation in Python & Jupyter Notebooks alongside structured AI developer tooling.',
-        id: 'Eksperimen model secara langsung menggunakan Python & Jupyter Notebook serta pengembangan perangkat alur AI terstruktur.',
+        en: 'Ran supervised and unsupervised scikit-learn experiments in Jupyter notebooks and built PromptForge for AI prompt workflows.',
+        id: 'Menjalankan eksperimen scikit-learn supervised dan unsupervised di Jupyter notebook serta membangun PromptForge untuk alur prompt AI.',
       },
       highlights: {
         en: [
-          'Implemented and evaluated supervised & unsupervised models: Regression, KNN, SVM, Decision Tree, Random Forest, Naive Bayes, and K-Means',
-          'Designed PromptForge to standardize LLM engineering workflows with deterministic linting and version control',
+          'Trained and compared 7 scikit-learn models in notebooks: regression, KNN, SVM, decision tree, random forest, naive Bayes, and K-Means',
+          'Built PromptForge, a 6-step prompt builder that generates 10 prompt sections and lints the result',
         ],
         id: [
-          'Mengimplementasikan dan mengevaluasi model supervised & unsupervised: Regression, KNN, SVM, Decision Tree, Random Forest, Naive Bayes, dan K-Means',
-          'Merancang PromptForge untuk menstandarkan alur kerja rekayasa prompt LLM dengan linting deterministik dan kontrol versi',
+          'Melatih dan membandingkan 7 model scikit-learn di notebook: regression, KNN, SVM, decision tree, random forest, naive Bayes, dan K-Means',
+          'Membangun PromptForge, pembuat prompt 6 langkah yang menghasilkan 10 bagian prompt dan memeriksa hasilnya',
         ],
       },
       tags: ['Python', 'Scikit-learn', 'Jupyter', 'SVM / RF / K-Means', 'PromptForge'],
@@ -1203,8 +1201,8 @@ export const portfolioData: PortfolioData = {
       eyebrow: { en: 'Selected Work', id: 'Karya Pilihan' },
       heading: { en: 'Featured Systems & Applications', id: 'Sistem & Aplikasi Unggulan' },
       subheading: {
-        en: 'Production backends, cross-platform mobile apps, network automation bots, and structured AI tooling built in 2026.',
-        id: 'Backend produksi, aplikasi mobile lintas platform, bot otomasi jaringan, dan perangkat AI terstruktur yang dibangun pada 2026.',
+        en: 'Production backends, mobile apps, network automation, and AI tooling.',
+        id: 'Backend produksi, aplikasi mobile, otomasi jaringan, dan perangkat AI.',
       },
       featuredBadge: { en: 'Featured Case Study', id: 'Studi Kasus Utama' },
       inspectButton: { en: 'Inspect Architecture', id: 'Lihat Arsitektur' },
@@ -1261,8 +1259,8 @@ export const portfolioData: PortfolioData = {
       eyebrow: { en: 'Capabilities', id: 'Kapabilitas' },
       heading: { en: 'Technical Stack', id: 'Tumpukan Teknologi' },
       subheading: {
-        en: 'Tools and languages used to ship maintainable APIs, mobile clients, and applied ML workflows.',
-        id: 'Perangkat dan bahasa yang digunakan untuk merilis API yang terstruktur, klien mobile, dan alur ML terapan.',
+        en: 'Tools and languages I use for APIs, mobile clients, and ML workflows.',
+        id: 'Perangkat dan bahasa yang saya pakai untuk API, aplikasi mobile, dan alur ML.',
       },
     },
     contact: {

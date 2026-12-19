@@ -22,6 +22,9 @@ export interface ShowcaseProject {
   statusLabel: LocalizedText;
   role: LocalizedText;
   description: LocalizedText;
+  problem: LocalizedText;
+  built: LocalizedText;
+  tags: string[];
   results: ShowcaseResult[];
   stack: string[];
   links: ShowcaseLink[];

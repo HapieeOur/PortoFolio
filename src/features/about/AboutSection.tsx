@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
+import { ArrowUpRight, Download, Github, TerminalSquare } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
@@ -12,15 +14,56 @@ export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
   const [imageFailed, setImageFailed] = useState(false);
 
+  const isEn = language === 'en';
   const paragraphs = portfolioData.aboutParagraphs[language];
-  const primaryInternship = portfolioData.experienceTimeline[0];
-  const roleLabel = language === 'en' ? 'PRIMARY ROLE' : 'PERAN UTAMA';
-  const internshipLabel =
-    language === 'en' ? 'INTERNSHIP' : 'MAGANG';
-  const metaLine =
-    language === 'en'
-      ? 'EAST JAVA, INDONESIA · OPEN FOR FREELANCE · EN / ID'
-      : 'JAWA TIMUR, INDONESIA · TERBUKA UNTUK FREELANCE · EN / ID';
+
+  const school = portfolioData.experienceTimeline.find(
+    (item) => item.id === 'smkn1-sukorejo'
+  );
+  const sshProject = portfolioData.projects.find(
+    (project) => project.id === 'fiber'
+  );
+  const github = portfolioData.socials.find((social) => social.id === 'github');
+
+  const quickFacts = [
+    {
+      label: isEn ? 'Location' : 'Lokasi',
+      value: portfolioData.identity.location,
+    },
+    {
+      label: isEn ? 'School' : 'Sekolah',
+      value: school
+        ? `${school.organization} · ${school.period}`
+        : '[TODO: sekolah]',
+    },
+    {
+      label: isEn ? 'Availability' : 'Ketersediaan',
+      value: t(portfolioData.identity.availability),
+    },
+    {
+      label: isEn ? 'Languages' : 'Bahasa',
+      value: 'Indonesian, English',
+    },
+  ];
+
+  const sshRows = sshProject
+    ? [
+        {
+          label: isEn ? 'Problem' : 'Masalah',
+          value: t(sshProject.problem),
+        },
+        {
+          label: isEn ? 'How it works' : 'Cara kerja',
+          value: t(sshProject.architecture),
+        },
+        {
+          label: isEn ? 'Why read-only' : 'Kenapa read-only',
+          value: isEn
+            ? 'It only runs show commands, so it cannot change OLT configuration by accident.'
+            : 'Bot hanya menjalankan perintah show, jadi tidak bisa mengubah konfigurasi OLT secara tidak sengaja.',
+        },
+      ]
+    : [];
 
   return (
     <section
@@ -41,71 +84,74 @@ export function AboutSection() {
         />
 
         <div className="mt-10 grid grid-cols-1 items-start gap-10 md:grid-cols-12 lg:gap-14">
-          {/* Left: 2 calm bilingual paragraphs + highlight strip + mono meta line */}
-          <div className="space-y-5 md:col-span-7">
-            {paragraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                className="text-base leading-relaxed text-[var(--ink-body)]"
-              >
-                {paragraph}
-              </p>
-            ))}
-
-            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-              <div className="bingkai-piksel bg-[var(--bg-surface)] p-4">
-                <p className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  {roleLabel}
+          <div className="md:col-span-7">
+            <div className="space-y-5">
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph} className="text-base leading-relaxed text-[var(--ink-body)]">
+                  {paragraph}
                 </p>
-                <p className="mt-1.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
-                  {t(portfolioData.identity.role)}
-                </p>
-              </div>
-
-              {primaryInternship ? (
-                <div className="bingkai-piksel bg-[var(--bg-surface)] p-4">
-                  <p className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                    {internshipLabel}
-                  </p>
-                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
-                    {primaryInternship.organization}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                    {primaryInternship.period}
-                  </p>
-                </div>
-              ) : null}
+              ))}
             </div>
 
-            <div className="pt-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-1.5 w-1.5 shrink-0 bg-[var(--accent)]"
-                />
-                <span>{metaLine}</span>
-              </p>
+            {/* Quick facts */}
+            <dl className="mt-8 grid grid-cols-1 gap-x-8 gap-y-3 border-y border-[var(--border-hairline)] py-5 sm:grid-cols-2">
+              {quickFacts.map((fact) => (
+                <div key={fact.label} className="flex flex-col gap-1">
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                    {fact.label}
+                  </dt>
+                  <dd className="font-mono text-xs text-[var(--ink-primary)]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {portfolioData.cvUrl ? (
+                <a
+                  href={portfolioData.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bingkai-piksel inline-flex min-h-[44px] items-center gap-2 bg-[var(--ink-primary)] px-4 font-silk text-xs tracking-[0.04em] text-[var(--bg-canvas)] transition-colors hover:[--bingkai:var(--accent)] hover:bg-[var(--accent)] hover:text-[#121110]"
+                >
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{isEn ? 'Download CV' : 'Unduh CV'}</span>
+                </a>
+              ) : null}
+
+              {github ? (
+                <a
+                  href={github.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bingkai-piksel inline-flex min-h-[44px] items-center gap-2 bg-transparent px-4 font-mono text-xs text-[var(--ink-primary)] transition-colors hover:[--bingkai:var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Github className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>github.com/{github.handle}</span>
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ) : null}
             </div>
           </div>
 
-          {/* Right: Sharp 4:5 rectangular Portrait Frame */}
+          {/* Portrait */}
           <div className="md:col-span-5">
             <div className="relative aspect-[4/5] w-full max-w-[420px] overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] md:ml-auto">
               {!imageFailed ? (
-                <img
+                <Image
                   src={portfolioData.portraitPath}
                   alt={t(portfolioData.uiCopy.about.portraitAlt)}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 420px"
                   onError={() => setImageFailed(true)}
-                  className="h-full w-full object-cover"
+                  className="object-cover"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col justify-between p-5">
                   <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                     <span>PORTRAIT · 4:5</span>
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 bg-[var(--accent)]"
-                    />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--accent)]" />
                   </div>
 
                   <div className="flex flex-col items-center justify-center gap-4 py-6">
@@ -130,6 +176,40 @@ export function AboutSection() {
             </div>
           </div>
         </div>
+
+        {/* Field tool story */}
+        {sshProject ? (
+          <div className="mt-14 bingkai-piksel bg-[var(--bg-surface)] p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+              <div className="flex items-center gap-2.5">
+                <TerminalSquare
+                  className="h-4 w-4 text-[var(--accent)]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <h3 className="font-pixel text-lg tracking-tight text-[var(--ink-primary)]">
+                  {isEn ? 'A tool for field technicians' : 'Alat untuk teknisi lapangan'}
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                {sshProject.title}
+              </span>
+            </div>
+
+            <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {sshRows.map((row) => (
+                <div key={row.label}>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                    {row.label}
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-[var(--ink-body)]">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </motion.div>
     </section>
   );

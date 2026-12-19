@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   animate,
   AnimatePresence,
@@ -13,10 +13,12 @@ import {
   useVelocity,
   type PanInfo,
 } from 'motion/react';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { PixelTag, SectionBadge, SharpButton } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/utils';
+import { navPillSpring } from '@/shared/motion';
 import { Clothesline } from './Clothesline';
 import { FOCUS_U, ProjectCard } from './ProjectCard';
 import { ProjectDetail, type DetailStage } from './ProjectDetail';
@@ -35,6 +37,16 @@ const AUTO_EASE_MS = 700; // ms to ramp autoplay from 0 to full speed
 const PERSPECTIVE = 900; // px, closer camera for the oversized cards
 const ACTIVE_HYSTERESIS = 0.02; // u margin before the active card can change
 const ACTIVE_DEBOUNCE_MS = 160; // minimum ms between active card changes
+
+type TagFilter = 'all' | 'backend' | 'mobile' | 'ml' | 'automation';
+
+const TAG_OPTIONS: { key: TagFilter; label: { en: string; id: string } }[] = [
+  { key: 'all', label: { en: 'All', id: 'Semua' } },
+  { key: 'backend', label: { en: 'Backend', id: 'Backend' } },
+  { key: 'mobile', label: { en: 'Mobile', id: 'Mobile' } },
+  { key: 'ml', label: { en: 'ML', id: 'ML' } },
+  { key: 'automation', label: { en: 'Automation', id: 'Otomasi' } },
+];
 
 interface DetailState {
   slug: string;
@@ -74,6 +86,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
   });
   const swayTime = useMotionValue(0);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const [inView, setInView] = useState(true);
 
   // The ring renders at most SLOT_LIMIT cards; slots recycle projects when
   // they wrap around at the back of the line, where they are invisible.
@@ -104,6 +117,14 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
   const [mode, setMode] = useState<ProjectViewMode>('hanging');
   const [pinsLeaving, setPinsLeaving] = useState(false);
+  const [tagFilter, setTagFilter] = useState<TagFilter>('all');
+
+  const filteredProjects = useMemo(() => {
+    if (tagFilter === 'all') return showcaseProjects;
+    return showcaseProjects.filter((project) =>
+      project.tags.includes(tagFilter)
+    );
+  }, [tagFilter]);
 
   const [detail, setDetail] = useState<DetailState | null>(
     initialSlug && getShowcaseProject(initialSlug)
@@ -127,7 +148,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
   // Shared clock for the idle sway (sampled at 20fps) plus the autoplay drift.
   const lastSwayTick = useRef(-1);
   useAnimationFrame((time, delta) => {
-    if (!shouldReduceMotion) {
+    if (!shouldReduceMotion && inView) {
       const tick = Math.floor(time / 50);
       if (tick !== lastSwayTick.current) {
         lastSwayTick.current = tick;
@@ -137,6 +158,7 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
 
     const canAuto =
       !shouldReduceMotion &&
+      inView &&
       mode === 'hanging' &&
       !detail &&
       document.visibilityState === 'visible';
@@ -164,16 +186,25 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     }
   });
 
-  // Pixel-based card placement needs the measured stage size.
+  // Pixel-based card placement needs the measured stage size; the same node
+  // is watched so the 3D scene pauses when it scrolls out of view.
   useLayoutEffect(() => {
     const node = stageRef.current;
     if (!node) return;
     const measure = () =>
       setStageSize({ width: node.clientWidth, height: node.clientHeight });
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(node);
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    viewObserver.observe(node);
+    return () => {
+      resizeObserver.disconnect();
+      viewObserver.disconnect();
+    };
   }, [mode]);
 
   // The card closest to the focus point is active; slots recycle their
@@ -233,15 +264,20 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
     }
   }, []);
 
-  // Restore the last view mode without animating on first load.
+  // Restore the last view mode without animating on first load. Mobile
+  // starts in grid because the 3D line is heavy there.
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
       if (stored === 'grid' || stored === 'hanging') {
         setMode(stored);
+        return;
       }
     } catch {
       // Ignore storage errors
+    }
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      setMode('grid');
     }
   }, []);
 
@@ -456,6 +492,21 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
         </span>
       </div>
 
+      {/* Crawlable list of every project page, also useful for screen readers */}
+      <nav
+        aria-label={isEn ? 'All project pages' : 'Semua halaman proyek'}
+        className="sr-only"
+      >
+        <ul>
+          {showcaseProjects.map((project) => (
+            <li key={project.slug}>
+              <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+              <p>{t(project.description)}</p>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {mode === 'hanging' ? (
         <div className="relative mt-6 flex flex-col gap-5 lg:mx-[calc(50%-50vw)] lg:mt-10 lg:block lg:h-[clamp(480px,calc(100svh-260px),860px)]">
           {/* Active project readout, floating over the scene */}
@@ -577,16 +628,52 @@ export function ProjectsScene({ initialSlug }: ProjectsSceneProps) {
         </div>
       ) : (
         <div className="mt-8">
-          <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
             <h3 className="font-pixel text-lg tracking-tight text-[var(--ink-primary)]">
               {isEn ? 'All projects' : 'Semua proyek'}
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-              {showcaseCount} {isEn ? 'entries' : 'entri'}
+              {filteredProjects.length} / {showcaseCount}
             </span>
           </div>
+
+          <div
+            role="tablist"
+            aria-label={isEn ? 'Filter by tag' : 'Filter berdasarkan tag'}
+            className="mt-4 flex flex-wrap items-center gap-2"
+          >
+            {TAG_OPTIONS.map((option) => {
+              const isSelected = tagFilter === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setTagFilter(option.key)}
+                  className={cn(
+                    'relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[3px] border px-3.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200',
+                    isSelected
+                      ? 'border-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  )}
+                >
+                  {isSelected ? (
+                    <motion.span
+                      layoutId={shouldReduceMotion ? undefined : 'tagFilterPill'}
+                      transition={navPillSpring}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-[2px] bg-[var(--ink-primary)]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{isEn ? option.label.en : option.label.id}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {showcaseProjects.map((project) => (
+            {filteredProjects.map((project) => (
               <ProjectCard
                 key={`${project.slug}-grid`}
                 project={project}

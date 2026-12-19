@@ -115,22 +115,35 @@ export function ProjectDetail({
               {project.title}
             </motion.h2>
 
-            <motion.p
-              variants={itemVariants}
-              className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]"
-            >
-              {isEn ? 'Role' : 'Peran'}: {t(project.role)}
-            </motion.p>
+            <motion.section variants={itemVariants} className="mt-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                {isEn ? 'Problem' : 'Masalah'}
+              </h3>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-[var(--ink-body)] sm:text-base">
+                {t(project.problem)}
+              </p>
+            </motion.section>
 
-            <motion.p
-              variants={itemVariants}
-              className="mt-5 max-w-prose text-sm leading-relaxed text-[var(--ink-body)] sm:text-base"
-            >
-              {t(project.description)}
-            </motion.p>
+            <motion.section variants={itemVariants} className="mt-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                {isEn ? 'What I built' : 'Yang kubuat'}
+              </h3>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-[var(--ink-body)] sm:text-base">
+                {t(project.built)}
+              </p>
+            </motion.section>
+
+            <motion.section variants={itemVariants} className="mt-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                {isEn ? 'My role' : 'Peranku'}
+              </h3>
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-primary)]">
+                {t(project.role)}
+              </p>
+            </motion.section>
 
             {project.results.length > 0 ? (
-              <motion.section variants={itemVariants} className="mt-8">
+              <motion.section variants={itemVariants} className="mt-6">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                   {isEn ? 'Results' : 'Hasil'}
                 </h3>
@@ -152,7 +165,7 @@ export function ProjectDetail({
               </motion.section>
             ) : null}
 
-            <motion.section variants={itemVariants} className="mt-8">
+            <motion.section variants={itemVariants} className="mt-6">
               <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                 {isEn ? 'Stack' : 'Teknologi'}
               </h3>
@@ -166,7 +179,7 @@ export function ProjectDetail({
             </motion.section>
 
             {project.links.length > 0 ? (
-              <motion.section variants={itemVariants} className="mt-8">
+              <motion.section variants={itemVariants} className="mt-6">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                   {isEn ? 'Links' : 'Tautan'}
                 </h3>

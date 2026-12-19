@@ -20,19 +20,6 @@ const PRINT_SCREEN_VARS: CSSProperties = {
   ['--accent-border' as string]: 'rgba(212, 163, 89, 0.42)',
 };
 
-const SCHEMATIC_CODES: Record<ProjectVisualKey, string> = {
-  huniyuk: 'ARCH-01 // SOLID',
-  wirapos: 'ARCH-02 // POS',
-  fiber: 'ARCH-03 // GPON',
-  avms: 'ARCH-04 // REST',
-  spc: 'ARCH-05 // RPC',
-  promptforge: 'ARCH-06 // ML',
-  satusekolah: 'ARCH-07 // SCHOOL',
-  gobite: 'ARCH-08 // ORDER',
-  invenlab: 'ARCH-09 // API',
-  taskmanager: 'ARCH-10 // PLAN',
-  peminjamanlab: 'ARCH-11 // LAB',
-};
 
 export function ProjectVisual({
   visualKey,
@@ -67,10 +54,6 @@ export function ProjectVisual({
       <span className="pointer-events-none absolute bottom-2 left-2 h-2 w-2 border-b border-l border-[var(--border-strong)] opacity-70" />
       <span className="pointer-events-none absolute bottom-2 right-2 h-2 w-2 border-b border-r border-[var(--border-strong)] opacity-70" />
 
-      <span className="pointer-events-none absolute top-2 left-5 font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--ink-muted)] opacity-80">
-        {SCHEMATIC_CODES[visualKey]}
-      </span>
-
       {visualKey === 'huniyuk' && <HuniYukSchematic />}
       {visualKey === 'wirapos' && <WiraPosSchematic />}
       {visualKey === 'fiber' && <FiberSchematic />}
@@ -90,7 +73,7 @@ function HuniYukSchematic() {
   return (
     <div className="relative z-10 mt-2 flex w-full max-w-[240px] flex-col gap-2">
       <div className="flex items-center justify-between rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--ink-primary)]">
-        <span>SOLID · API</span>
+        <span>API · RBAC</span>
         <span className="text-[var(--accent)]">VA / QRIS</span>
       </div>
       <div className="grid grid-cols-3 gap-1.5">

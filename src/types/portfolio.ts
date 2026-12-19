@@ -234,6 +234,8 @@ export interface PortfolioData {
     bio: LocalizedText;
   };
   portraitPath: string;
+  /** Optional CV file in /public. The button is hidden until this is set. */
+  cvUrl?: string;
   aboutParagraphs: {
     en: string[];
     id: string[];

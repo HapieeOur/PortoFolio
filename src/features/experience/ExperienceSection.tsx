@@ -14,8 +14,8 @@ export function ExperienceSection() {
 
   const sectionTitle =
     language === 'en' ? 'Experience & Education' : 'Pengalaman & Pendidikan';
-  const indexHeading =
-    language === 'en' ? 'TIMELINE INDEX' : 'INDEKS LINIMASA';
+  const entriesLabel =
+    language === 'en' ? '3 entries' : '3 entri';
 
   return (
     <section
@@ -43,8 +43,8 @@ export function ExperienceSection() {
 
             <div className="mt-6 space-y-2.5">
               <div className="flex items-center justify-between font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                <span>{indexHeading}</span>
-                <span>0{portfolioData.experienceTimeline.length}</span>
+                <span>{entriesLabel}</span>
+                <span>{portfolioData.experienceTimeline.length}</span>
               </div>
 
               {portfolioData.experienceTimeline.map((item) => {
@@ -118,12 +118,19 @@ export function ExperienceSection() {
                     </div>
 
                     <h3 className="mt-2.5 font-pixel text-xl tracking-tight text-[var(--ink-primary)] sm:text-2xl">
-                      {item.organization}
+                      {t(item.title)}
                     </h3>
 
                     <p className="mt-1 font-mono text-xs text-[var(--ink-muted)]">
-                      {t(item.title)} · {item.location}
+                      {item.organization} · {item.location}
                     </p>
+
+                    {item.kindTag.en === 'EDUCATION' ? (
+                      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                        {language === 'en' ? 'Graduating 2027' : 'Lulus 2027'} ·{' '}
+                        {t(portfolioData.identity.availability)}
+                      </p>
+                    ) : null}
 
                     <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ink-body)]">
                       {t(item.summary)}
