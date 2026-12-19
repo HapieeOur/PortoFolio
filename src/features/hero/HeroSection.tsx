@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -8,16 +7,13 @@ import { portfolioData } from '@/data/portfolio';
 import { SharpButton } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/utils';
 import { BlurTextReveal, EDITORIAL_EASE } from '@/shared/motion';
-import { HeroIdentityCard, type HeroCardVariant } from './HeroIdentityCard';
-
-const CARD_VARIANTS = ['a', 'b', 'c'] as const;
+import { HeroIdentityCard } from './HeroIdentityCard';
 
 export function HeroSection() {
   const { language, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 500], [0, -70]);
-  const [cardVariant, setCardVariant] = useState<HeroCardVariant>('a');
 
   const eyebrowLabel =
     language === 'en'
@@ -30,9 +26,6 @@ export function HeroSection() {
     language === 'en' ? 'GET IN TOUCH' : 'HUBUNGI SAYA';
   const scrollLabel =
     language === 'en' ? 'SCROLL TO EXPLORE' : 'GULIR KE BAWAH';
-
-  const previewLabel =
-    language === 'en' ? 'Temporary preview' : 'Pratinjau sementara';
 
   return (
     <section
@@ -107,36 +100,7 @@ export function HeroSection() {
             transition={{ duration: 0.55, delay: 0.08, ease: EDITORIAL_EASE }}
             className="lg:col-span-4"
           >
-            <HeroIdentityCard variant={cardVariant} />
-
-            {/* Temporary A/B/C preview switcher, remove once a design is picked */}
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
-                {previewLabel}
-              </span>
-              <div
-                role="group"
-                aria-label="Card design preview"
-                className="flex items-center gap-1"
-              >
-                {CARD_VARIANTS.map((variant) => (
-                  <button
-                    key={variant}
-                    type="button"
-                    onClick={() => setCardVariant(variant)}
-                    aria-pressed={cardVariant === variant}
-                    className={cn(
-                      'inline-flex h-7 w-7 cursor-pointer items-center justify-center border font-mono text-[10px] uppercase transition-colors duration-150',
-                      cardVariant === variant
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border-hairline)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-                    )}
-                  >
-                    {variant}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <HeroIdentityCard />
           </motion.aside>
         </div>
       </motion.div>
