@@ -3,12 +3,17 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Layers, LayoutGrid } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
 import { SectionBadge, SharpButton } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/utils';
-import { navPillSpring, sectionReveal } from '@/shared/motion';
+import {
+  navPillSpring,
+  sectionReveal,
+  staggerContainer,
+  staggerItem,
+} from '@/shared/motion';
 import type { ProjectItem } from '@/types/portfolio';
 import { HangingClothesline } from './HangingClothesline';
 import { ProjectGridCard } from './ProjectGridCard';
@@ -166,22 +171,51 @@ export function AllProjectsPage() {
           </p>
 
           {/* Clothesline (default) or Grid view */}
-          {viewMode === 'hanging' ? (
-            <HangingClothesline
-              projects={filteredProjects}
-              onSelectProject={setSelectedProject}
-            />
-          ) : (
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProjects.map((project) => (
-                <ProjectGridCard
-                  key={project.id}
-                  project={project}
-                  onSelect={() => setSelectedProject(project)}
+          <AnimatePresence mode="wait" initial={false}>
+            {viewMode === 'hanging' ? (
+              <motion.div
+                key="hanging"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HangingClothesline
+                  projects={filteredProjects}
+                  onSelectProject={setSelectedProject}
                 />
-              ))}
-            </div>
-          )}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="grid"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <motion.div
+                  key={activeFilter}
+                  variants={staggerContainer}
+                  initial={shouldReduceMotion ? false : 'hidden'}
+                  animate="visible"
+                  className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+                >
+                  {filteredProjects.map((project) => (
+                    <motion.div
+                      key={project.id}
+                      variants={staggerItem}
+                      className="h-full"
+                    >
+                      <ProjectGridCard
+                        project={project}
+                        onSelect={() => setSelectedProject(project)}
+                      />
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {filteredProjects.length === 0 ? (
             <div className="mt-8 bingkai-piksel bg-[var(--bg-surface)] p-8 text-center font-mono text-xs text-[var(--ink-muted)]">

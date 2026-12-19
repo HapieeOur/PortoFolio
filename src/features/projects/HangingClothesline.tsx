@@ -28,7 +28,6 @@ export interface HangingClotheslineProps {
 
 const FOCUS_U = 0.78;
 const DRIFT_SPEED = 0.052; // full loop cycles per second (~19s per cycle)
-const MIN_VIRTUAL_SLOTS = 6;
 
 function normalizeUnit(value: number): number {
   return ((value % 1) + 1) % 1;
@@ -41,7 +40,8 @@ export function HangingClothesline({
   const { language, t } = useLanguage();
   const shouldReduceMotion = Boolean(useReducedMotion());
 
-  const slotCount = Math.max(MIN_VIRTUAL_SLOTS, projects.length);
+  // One slot per project keeps the line free of duplicated cards after filtering.
+  const slotCount = Math.max(1, projects.length);
   const slottedProjects = useMemo(() => {
     if (projects.length === 0) return [];
     return Array.from({ length: slotCount }, (_, idx) => ({

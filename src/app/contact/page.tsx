@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ContactFooterSection } from '@/features/contact/ContactFooterSection';
+import { ContactPage } from '@/features/contact/ContactPage';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -7,6 +7,6 @@ export const metadata: Metadata = {
     'Contact Achmad Miftakhul Hafi (Vyee) by email, GitHub, WhatsApp, or Instagram.',
 };
 
-export default function ContactPage() {
-  return <ContactFooterSection />;
+export default function ContactRoute() {
+  return <ContactPage />;
 }

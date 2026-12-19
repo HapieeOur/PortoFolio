@@ -20,8 +20,7 @@ import { useCopyToClipboard, useWibClock } from '@/shared/hooks';
 import { sectionReveal } from '@/shared/motion';
 import type { SocialLink } from '@/types/portfolio';
 import { TerminalEasterEgg } from './TerminalEasterEgg';
-
-const EMAIL_ADDRESS = 'miftakhulhafi1249@gmail.com';
+import { EMAIL_ADDRESS, EMAIL_HREF } from './contactInfo';
 
 const FOOTER_NAV_LINKS = [
   { href: '/', label: { en: 'HOME', id: 'BERANDA' } },
@@ -108,7 +107,7 @@ export function ContactFooterSection() {
           <div className="md:col-span-6 md:flex md:justify-end">
             <div className="flex w-full max-w-md items-center justify-between gap-2 rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 pl-4">
               <a
-                href={`mailto:${EMAIL_ADDRESS}`}
+                href={EMAIL_HREF}
                 className="truncate font-mono text-xs text-[var(--ink-primary)] transition-colors hover:text-[var(--accent)] sm:text-sm"
               >
                 {EMAIL_ADDRESS}

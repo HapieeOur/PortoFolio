@@ -1,14 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { ArrowUpRight, Layers } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
 import { SectionBadge, SharpButton } from '@/shared/components/ui';
-import { sectionReveal } from '@/shared/motion';
+import { sectionReveal, staggerContainer, staggerItem } from '@/shared/motion';
 import type { ProjectItem } from '@/types/portfolio';
-import { HangingClothesline } from './HangingClothesline';
+import { ProjectGridCard } from './ProjectGridCard';
 import { ProjectModal } from './ProjectModal';
 
 export function ProjectsSection() {
@@ -69,18 +70,30 @@ export function ProjectsSection() {
             {t(portfolioData.uiCopy.projects.subheading)}
           </p>
 
-          <HangingClothesline
-            projects={featuredProjects}
-            onSelectProject={setSelectedProject}
-          />
+          <motion.div
+            variants={staggerContainer}
+            initial={shouldReduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+          >
+            {featuredProjects.map((project) => (
+              <motion.div key={project.id} variants={staggerItem} className="h-full">
+                <ProjectGridCard
+                  project={project}
+                  onSelect={() => setSelectedProject(project)}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--border-strong)] pt-5">
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
               {language === 'en'
-                ? `Showing ${featuredProjects.length} of ${totalProjects} projects`
-                : `Menampilkan ${featuredProjects.length} dari ${totalProjects} proyek`}
+                ? `${featuredProjects.length} featured · ${totalProjects} total`
+                : `${featuredProjects.length} unggulan · ${totalProjects} total`}
             </p>
-            <a
+            <Link
               href="/projects"
               className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:text-[var(--accent)]"
             >
@@ -92,7 +105,7 @@ export function ProjectsSection() {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-            </a>
+            </Link>
           </div>
         </motion.div>
       </div>
