@@ -20,6 +20,7 @@ import { useCopyToClipboard, useWibClock } from '@/shared/hooks';
 import { sectionReveal } from '@/shared/motion';
 import type { SocialLink } from '@/types/portfolio';
 import { TerminalEasterEgg } from './TerminalEasterEgg';
+import { ContactForm } from './ContactForm';
 import { EMAIL_ADDRESS, EMAIL_HREF } from './contactInfo';
 
 const FOOTER_NAV_LINKS = [
@@ -82,7 +83,7 @@ export function ContactFooterSection() {
         />
 
         <div className="mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-6">
+          <div className="space-y-4 md:col-span-5">
             <p className="max-w-lg text-sm leading-relaxed text-[var(--ink-body)] sm:text-base">
               {t(portfolioData.uiCopy.contact.subheading)}
             </p>
@@ -101,10 +102,8 @@ export function ContactFooterSection() {
               </span>
               <span>{wibClock}</span>
             </div>
-          </div>
 
-          {/* Sharp-bordered email copy box */}
-          <div className="md:col-span-6 md:flex md:justify-end">
+            {/* Sharp-bordered email copy box */}
             <div className="flex w-full max-w-md items-center justify-between gap-2 rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 pl-4">
               <a
                 href={EMAIL_HREF}
@@ -129,6 +128,10 @@ export function ContactFooterSection() {
                 )}
               </button>
             </div>
+          </div>
+
+          <div className="bingkai-piksel bg-[var(--bg-surface)] p-5 sm:p-6 md:col-span-7">
+            <ContactForm />
           </div>
         </div>
 
