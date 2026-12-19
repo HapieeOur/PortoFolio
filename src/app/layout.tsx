@@ -10,7 +10,7 @@ import { Providers } from './providers';
 const SITE_TITLE =
   'Achmad Miftakhul Hafi (Vyee) — Backend, Mobile & Machine Learning Developer';
 const SITE_DESCRIPTION =
-  'Portfolio of Achmad Miftakhul Hafi (Vyee) — Backend, Mobile & Machine Learning Developer building structured Laravel backends, cross-platform Flutter apps, and applied ML workflows.';
+  'Portfolio of Achmad Miftakhul Hafi (Vyee) — Backend, Mobile & Machine Learning Developer. Laravel backends, Flutter apps, network automation, and applied ML.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
