@@ -1,28 +1,23 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { portfolioData } from '@/data/portfolio';
 import { SharpButton } from '@/shared/components/ui';
-import { useWibClock } from '@/shared/hooks';
 import { cn } from '@/shared/lib/utils';
 import { BlurTextReveal, EDITORIAL_EASE } from '@/shared/motion';
+import { HeroIdentityCard, type HeroCardVariant } from './HeroIdentityCard';
 
-const QUICK_JUMP_LINKS = [
-  { href: '/projects', label: '01 PROJECTS' },
-  { href: '/about', label: '02 ABOUT' },
-  { href: '/experience', label: '03 EXPERIENCE' },
-  { href: '/contact', label: '04 CONTACT' },
-] as const;
+const CARD_VARIANTS = ['a', 'b', 'c'] as const;
 
 export function HeroSection() {
   const { language, t } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 500], [0, -70]);
-  const wibClock = useWibClock();
+  const [cardVariant, setCardVariant] = useState<HeroCardVariant>('a');
 
   const eyebrowLabel =
     language === 'en'
@@ -36,12 +31,8 @@ export function HeroSection() {
   const scrollLabel =
     language === 'en' ? 'SCROLL TO EXPLORE' : 'GULIR KE BAWAH';
 
-  const statusLabel = language === 'en' ? 'AVAILABILITY' : 'KETERSEDIAAN';
-  const locationTimeLabel =
-    language === 'en' ? 'LOCATION & TIME' : 'LOKASI & WAKTU';
-  const focusLabel = language === 'en' ? 'CORE FOCUS' : 'FOKUS UTAMA';
-  const stackLabel = language === 'en' ? 'PRIMARY STACK' : 'STACK UTAMA';
-  const quickJumpLabel = language === 'en' ? 'QUICK JUMP' : 'NAVIGASI CEPAT';
+  const previewLabel =
+    language === 'en' ? 'Temporary preview' : 'Pratinjau sementara';
 
   return (
     <section
@@ -114,88 +105,37 @@ export function HeroSection() {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: EDITORIAL_EASE }}
-            className="bingkai-piksel bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-4"
+            className="lg:col-span-4"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-              <div className="space-y-1">
-                <p className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  {statusLabel}
-                </p>
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-2 w-2 shrink-0 bg-[var(--accent)]"
-                  />
-                  <span className="font-mono text-xs font-medium text-[var(--ink-primary)]">
-                    {t(portfolioData.identity.availability)}
-                  </span>
-                </div>
-              </div>
-              <span className="bingkai-piksel bg-[var(--bg-inset)] px-2 py-1 font-silk text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                @{portfolioData.identity.handle}
+            <HeroIdentityCard variant={cardVariant} />
+
+            {/* Temporary A/B/C preview switcher, remove once a design is picked */}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
+                {previewLabel}
               </span>
-            </div>
-
-            <dl className="mt-4 space-y-3.5 border-b border-[var(--border-hairline)] pb-4">
-              <div>
-                <dt className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  {locationTimeLabel}
-                </dt>
-                <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--ink-body)]">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--ink-primary)]">
-                    <MapPin
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>{portfolioData.identity.location}</span>
-                  </span>
-                  <span aria-hidden="true" className="text-[var(--ink-subtle)]">
-                    ·
-                  </span>
-                  <span>{wibClock}</span>
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  {focusLabel}
-                </dt>
-                <dd className="mt-1 font-mono text-xs text-[var(--ink-primary)]">
-                  Backend · Mobile · Machine Learning
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  {stackLabel}
-                </dt>
-                <dd className="mt-1 font-mono text-xs text-[var(--ink-body)]">
-                  Laravel 13 · Flutter · Python 3 · PostgreSQL
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-4">
-              <p className="mb-2.5 font-silk text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                {quickJumpLabel}
-              </p>
-              <nav aria-label={quickJumpLabel} className="grid grid-cols-2 gap-2">
-                {QUICK_JUMP_LINKS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="bingkai-piksel flex min-h-[44px] items-center justify-between gap-2 bg-[var(--bg-inset)] px-3 font-silk text-[11px] tracking-[0.04em] text-[var(--ink-body)] transition-colors duration-150 hover:[--bingkai:var(--accent)] hover:text-[var(--ink-primary)]"
+              <div
+                role="group"
+                aria-label="Card design preview"
+                className="flex items-center gap-1"
+              >
+                {CARD_VARIANTS.map((variant) => (
+                  <button
+                    key={variant}
+                    type="button"
+                    onClick={() => setCardVariant(variant)}
+                    aria-pressed={cardVariant === variant}
+                    className={cn(
+                      'inline-flex h-7 w-7 cursor-pointer items-center justify-center border font-mono text-[10px] uppercase transition-colors duration-150',
+                      cardVariant === variant
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-hairline)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    )}
                   >
-                    <span>{item.label}</span>
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Link>
+                    {variant}
+                  </button>
                 ))}
-              </nav>
+              </div>
             </div>
           </motion.aside>
         </div>
